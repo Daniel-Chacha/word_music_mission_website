@@ -7,6 +7,7 @@ import { Section } from '@/components/layout/Section'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ReadingProgress } from '@/components/motion/ReadingProgress'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export function generateStaticParams() {
   return bibleStudies.map((s) => ({ slug: s.slug }))
@@ -43,21 +44,25 @@ export default async function BibleStudyPage(
           <div className="mt-14 space-y-12">
             {study.sections.map((section) => (
               <section key={section.heading}>
-                <h2 className="text-2xl font-bold">{section.heading}</h2>
-                <div className="mt-4 space-y-4">
+                <Reveal as="h2" className="text-2xl font-bold">
+                  {section.heading}
+                </Reveal>
+                <RevealGroup className="mt-4 space-y-4">
                   {section.body.map((paragraph, i) => (
                     <p key={i} className="text-bone-dim">
                       {paragraph}
                     </p>
                   ))}
-                </div>
+                </RevealGroup>
               </section>
             ))}
           </div>
 
-          <Button href="/word/bible-studies" variant="ghost" className="mt-14">
-            All studies
-          </Button>
+          <Reveal className="mt-14">
+            <Button href="/word/bible-studies" variant="ghost">
+              All studies
+            </Button>
+          </Reveal>
         </Container>
       </Section>
     </>

@@ -22,13 +22,13 @@ export function SectionHeading({
           <Eyebrow number={number}>{eyebrow}</Eyebrow>
         </Reveal>
       )}
-      <Reveal delay={0.08}>
+      <Reveal>
         <h2 className="max-w-3xl text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
           {title}
         </h2>
       </Reveal>
       {description && (
-        <Reveal delay={0.16}>
+        <Reveal>
           <p className="max-w-2xl text-bone-dim">{description}</p>
         </Reveal>
       )}

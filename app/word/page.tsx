@@ -11,7 +11,7 @@ import { ScriptureBlock } from '@/components/content/ScriptureBlock'
 import { DevotionalCard } from '@/components/content/DevotionalCard'
 import pixels from '@/components/ui/pixels.module.css'
 import openBible from '@/public/images/open-bible.jpg'
-import { RevealGroup } from '@/components/motion/Reveal'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'The Word',
@@ -56,14 +56,14 @@ export default function WordPage() {
       <Section className="bg-ink-800">
         <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr]">
           <SectionHeading eyebrow="Today" number="01" title="Today's devotion" />
-          <div>
+          <Reveal>
             <ScriptureBlock reference={today.verseRef} text={today.verseText} />
             <h3 className="mt-10 text-2xl font-bold">{today.title}</h3>
             <p className="mt-4 text-bone-dim">{today.body[0]}</p>
             <Button href={`/word/devotionals/${today.slug}`} variant="gold" className="mt-8">
               Read it
             </Button>
-          </div>
+          </Reveal>
         </Container>
       </Section>
 
@@ -95,25 +95,27 @@ export default function WordPage() {
       </Section>
 
       <Section>
-        <Container className="grid gap-14 md:grid-cols-3">
-          <HubLink
-            href="/word/bible-studies"
-            eyebrow="04"
-            title="Bible Studies"
-            description={`${bibleStudies.length} studies for going deeper, alone or in a group.`}
-          />
-          <HubLink
-            href="/word/sermons"
-            eyebrow="05"
-            title="Sermons"
-            description={`${sermons.length} messages preached on mission and at camp.`}
-          />
-          <HubLink
-            href="/word/notes"
-            eyebrow="06"
-            title="Teaching Notes"
-            description={`${teachingNotes.length} downloadable guides for leaders.`}
-          />
+        <Container>
+          <RevealGroup className="grid gap-14 md:grid-cols-3">
+            <HubLink
+              href="/word/bible-studies"
+              eyebrow="04"
+              title="Bible Studies"
+              description={`${bibleStudies.length} studies for going deeper, alone or in a group.`}
+            />
+            <HubLink
+              href="/word/sermons"
+              eyebrow="05"
+              title="Sermons"
+              description={`${sermons.length} messages preached on mission and at camp.`}
+            />
+            <HubLink
+              href="/word/notes"
+              eyebrow="06"
+              title="Teaching Notes"
+              description={`${teachingNotes.length} downloadable guides for leaders.`}
+            />
+          </RevealGroup>
         </Container>
       </Section>
     </>
@@ -134,7 +136,7 @@ function HubLink({
   return (
     <Link
       href={href}
-      className="group border-t border-rule pt-6 transition-colors hover:border-gold-500"
+      className="group block border-t border-rule pt-6 transition-colors hover:border-gold-500"
     >
       <p className="eyebrow">{eyebrow}</p>
       <h3 className="mt-3 text-2xl font-bold transition-colors group-hover:text-gold-300">

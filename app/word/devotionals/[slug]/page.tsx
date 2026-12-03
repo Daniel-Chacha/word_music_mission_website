@@ -9,6 +9,7 @@ import { ScriptureBlock } from '@/components/content/ScriptureBlock'
 import { Button } from '@/components/ui/Button'
 import { GoldRule } from '@/components/ui/GoldRule'
 import { ReadingProgress } from '@/components/motion/ReadingProgress'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export function generateStaticParams() {
   return devotionals.map((d) => ({ slug: d.slug }))
@@ -46,25 +47,29 @@ export default async function DevotionalPage(
             className="mt-12"
           />
 
-          <div className="mt-12 space-y-6">
+          <RevealGroup className="mt-12 space-y-6">
             {devotional.body.map((paragraph, i) => (
               <p key={i} className="text-bone-dim">
                 {paragraph}
               </p>
             ))}
-          </div>
+          </RevealGroup>
 
           {devotional.prayer && (
             <>
               <GoldRule className="my-12" />
-              <p className="eyebrow">Pray</p>
-              <p className="scripture mt-4 italic">{devotional.prayer}</p>
+              <Reveal>
+                <p className="eyebrow">Pray</p>
+                <p className="scripture mt-4 italic">{devotional.prayer}</p>
+              </Reveal>
             </>
           )}
 
-          <Button href="/word/devotionals" variant="ghost" className="mt-14">
-            All devotions
-          </Button>
+          <Reveal className="mt-14">
+            <Button href="/word/devotionals" variant="ghost">
+              All devotions
+            </Button>
+          </Reveal>
         </Container>
       </Section>
     </>

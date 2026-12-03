@@ -4,6 +4,7 @@ import { bibleStudies } from '@/content/word'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Badge } from '@/components/ui/Badge'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Bible Studies',
@@ -18,7 +19,7 @@ export default function BibleStudiesPage() {
         <h1 className="mt-6 text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           Bible Studies
         </h1>
-        <div className="mt-14">
+        <RevealGroup className="mt-14">
           {bibleStudies.map((study) => (
             <article key={study.slug} className="group border-t border-rule py-8">
               {study.series && <Badge>{study.series}</Badge>}
@@ -34,7 +35,7 @@ export default function BibleStudiesPage() {
               <p className="eyebrow mt-4">{study.scriptures.join(' · ')}</p>
             </article>
           ))}
-        </div>
+        </RevealGroup>
       </Container>
     </Section>
   )

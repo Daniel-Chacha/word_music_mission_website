@@ -14,7 +14,7 @@ import { StatCounter } from '@/components/content/StatCounter'
 import { VideoCard } from '@/components/content/VideoCard'
 import pixels from '@/components/ui/pixels.module.css'
 import teamInSchool from '@/public/images/IMG_20260920_084503_143.jpg'
-import { RevealGroup } from '@/components/motion/Reveal'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export default function HomePage() {
   const featured = latest(videos, 3)
@@ -66,10 +66,12 @@ export default function HomePage() {
               number="02"
               title="We go where the students are"
             />
-            <p className="mt-8 text-bone-dim">{ministry.mission}</p>
-            <Button href="/about" variant="ghost" className="mt-8">
-              About the team
-            </Button>
+            <Reveal className="mt-8">
+              <p className="text-bone-dim">{ministry.mission}</p>
+              <Button href="/about" variant="ghost" className="mt-8">
+                About the team
+              </Button>
+            </Reveal>
           </div>
           <ScriptureBlock reference={verse.reference} text={verse.text} />
         </Container>
@@ -99,7 +101,7 @@ export default function HomePage() {
             title="Today's devotion"
             description="A short word for students, every day."
           />
-          <div>
+          <Reveal>
             <ScriptureBlock reference={devotional.verseRef} text={devotional.verseText} />
             <h3 className="mt-10 text-2xl font-bold">{devotional.title}</h3>
             <p className="mt-4 text-bone-dim">{devotional.body[0]}</p>
@@ -110,13 +112,13 @@ export default function HomePage() {
             >
               Read today&rsquo;s word
             </Button>
-          </div>
+          </Reveal>
         </Container>
       </Section>
 
       <Section>
         <Container>
-          <div className="on-photo grain surface-panel relative overflow-hidden bg-scrim p-10 lg:p-16">
+          <Reveal className="on-photo grain surface-panel relative overflow-hidden bg-scrim p-10 lg:p-16">
             <Image
               src={teamInSchool}
               alt=""
@@ -146,7 +148,7 @@ export default function HomePage() {
                 </Button>
               </div>
             </div>
-          </div>
+          </Reveal>
         </Container>
       </Section>
     </>

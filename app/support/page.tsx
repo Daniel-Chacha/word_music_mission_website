@@ -6,6 +6,7 @@ import { Section } from '@/components/layout/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
 import { GoldRule } from '@/components/ui/GoldRule'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Support the Mission',
@@ -52,29 +53,29 @@ export default function SupportPage() {
         <Container className="grid gap-14 lg:grid-cols-2">
           <div>
             <SectionHeading eyebrow="M-Pesa" number="01" title="Give by M-Pesa" />
-            <div className="mt-8">
+            <Reveal className="mt-8">
               {mpesa.paybill && <DetailRow label="Paybill" value={mpesa.paybill} />}
               {mpesa.account && <DetailRow label="Account" value={mpesa.account} />}
               {mpesa.tillNumber && <DetailRow label="Till" value={mpesa.tillNumber} />}
               {mpesa.sendMoneyPhone && (
                 <DetailRow label="Send Money" value={mpesa.sendMoneyPhone} />
               )}
-            </div>
-            <p className="mt-6 text-sm text-bone-dim">
-              After giving, send us the M-Pesa message on WhatsApp so we can thank you
-              and account for the gift.
-            </p>
+              <p className="mt-6 text-sm text-bone-dim">
+                After giving, send us the M-Pesa message on WhatsApp so we can thank you
+                and account for the gift.
+              </p>
+            </Reveal>
           </div>
 
           <div>
             <SectionHeading eyebrow="Bank" number="02" title="Give by bank transfer" />
-            <div className="mt-8">
+            <Reveal className="mt-8">
               <DetailRow label="Bank" value={bank.bankName} />
               <DetailRow label="Branch" value={bank.branch} />
               <DetailRow label="Account Name" value={bank.accountName} />
               <DetailRow label="Account No." value={bank.accountNumber} />
               {bank.swiftCode && <DetailRow label="SWIFT" value={bank.swiftCode} />}
-            </div>
+            </Reveal>
           </div>
         </Container>
       </Section>
@@ -87,35 +88,41 @@ export default function SupportPage() {
             title="International giving"
             description={site.giving.internationalNote}
           />
-          <Button href={givingEnquiry} variant="give" className="mt-10">
-            Message us on WhatsApp
-          </Button>
+          <Reveal className="mt-10">
+            <Button href={givingEnquiry} variant="give">
+              Message us on WhatsApp
+            </Button>
+          </Reveal>
         </Container>
       </Section>
 
       <Section>
         <Container>
-          <div className="surface-panel border border-rule p-10 lg:p-16">
+          <Reveal className="surface-panel border border-rule p-10 lg:p-16">
             <p className="eyebrow">Where your gift goes</p>
-            <ul className="mt-8 grid gap-6 text-bone-dim md:grid-cols-2">
-              <li className="border-t border-ink-600 pt-4">
+            <RevealGroup
+              as="ul"
+              className="mt-8 grid gap-6 text-bone-dim md:grid-cols-2"
+              itemClassName="border-t border-ink-600 pt-4"
+            >
+              <>
                 <strong className="block text-bone">School missions</strong>
                 Permits, sound, and the team on the ground.
-              </li>
-              <li className="border-t border-ink-600 pt-4">
+              </>
+              <>
                 <strong className="block text-bone">Bibles</strong>
                 A Bible in the hand of every student who asks for one.
-              </li>
-              <li className="border-t border-ink-600 pt-4">
+              </>
+              <>
                 <strong className="block text-bone">Transport</strong>
                 Getting the team to schools far outside the city.
-              </li>
-              <li className="border-t border-ink-600 pt-4">
+              </>
+              <>
                 <strong className="block text-bone">Follow-up ministry</strong>
                 Staying with students long after the mission ends.
-              </li>
-            </ul>
-          </div>
+              </>
+            </RevealGroup>
+          </Reveal>
         </Container>
       </Section>
     </>

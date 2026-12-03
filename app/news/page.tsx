@@ -5,6 +5,7 @@ import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { EventCard } from '@/components/content/EventCard'
 import { Button } from '@/components/ui/Button'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'News & Events',
@@ -20,20 +21,20 @@ export default function NewsPage() {
           Where we are going, and what God has done
         </h1>
 
-        <div className="mt-14">
+        <RevealGroup className="mt-14">
           {latest(newsItems).map((item) => (
             <EventCard key={item.slug} item={item} />
           ))}
-        </div>
+        </RevealGroup>
 
-        <div className="mt-14 flex flex-wrap gap-4">
+        <Reveal className="mt-14 flex flex-wrap gap-4">
           <Button href="/contact" variant="gold">
             Send a prayer request
           </Button>
           <Button href="/contact" variant="ghost">
             Invite us to your school
           </Button>
-        </div>
+        </Reveal>
       </Container>
     </Section>
   )

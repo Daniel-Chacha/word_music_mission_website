@@ -11,7 +11,7 @@ import { TeamCard } from '@/components/content/TeamCard'
 import { Button } from '@/components/ui/Button'
 import pixels from '@/components/ui/pixels.module.css'
 import seedling from '@/public/images/seedling.jpg'
-import { RevealGroup } from '@/components/motion/Reveal'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -37,11 +37,15 @@ export default function AboutPage() {
         <Container className="grid gap-14 lg:grid-cols-2">
           <div>
             <SectionHeading eyebrow="Our Vision" number="01" title="Where we are going" />
-            <p className="mt-8 text-bone-dim">{ministry.vision}</p>
+            <Reveal as="p" className="mt-8 text-bone-dim">
+              {ministry.vision}
+            </Reveal>
           </div>
           <div>
             <SectionHeading eyebrow="Our Mission" number="02" title="How we get there" />
-            <p className="mt-8 text-bone-dim">{ministry.mission}</p>
+            <Reveal as="p" className="mt-8 text-bone-dim">
+              {ministry.mission}
+            </Reveal>
           </div>
         </Container>
       </Section>
@@ -80,13 +84,13 @@ export default function AboutPage() {
         </div>
         <Container className="relative">
           <SectionHeading eyebrow="Our Story" number="04" title="How this began" />
-          <div className="mt-10 max-w-3xl space-y-6">
+          <RevealGroup className="mt-10 max-w-3xl space-y-6">
             {ministry.story.map((paragraph, i) => (
               <p key={i} className="text-bone-dim">
                 {paragraph}
               </p>
             ))}
-          </div>
+          </RevealGroup>
         </Container>
       </Section>
 
@@ -113,9 +117,11 @@ export default function AboutPage() {
               <TeamCard key={member.name} member={member} />
             ))}
           </RevealGroup>
-          <Button href="/contact" variant="gold" className="mt-14">
-            Invite us to your school
-          </Button>
+          <Reveal className="mt-14">
+            <Button href="/contact" variant="gold">
+              Invite us to your school
+            </Button>
+          </Reveal>
         </Container>
       </Section>
     </>

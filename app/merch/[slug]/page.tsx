@@ -7,6 +7,7 @@ import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
 import { AddToCart } from '@/components/commerce/AddToCart'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }))
@@ -49,20 +50,19 @@ export default async function ProductPage(props: PageProps<'/merch/[slug]'>) {
 
           <AddToCart product={product} />
 
-          <ul className="mt-12 border-t border-rule pt-6">
-            {product.details.map((detail) => (
-              <li
-                key={detail}
-                className="border-b border-ink-600 py-3 text-sm text-bone-dim"
-              >
-                {detail}
-              </li>
-            ))}
-          </ul>
+          <RevealGroup
+            as="ul"
+            className="mt-12 border-t border-rule pt-6"
+            itemClassName="border-b border-ink-600 py-3 text-sm text-bone-dim"
+          >
+            {product.details}
+          </RevealGroup>
 
-          <Button href="/merch" variant="ghost" className="mt-10">
-            All products
-          </Button>
+          <Reveal className="mt-10">
+            <Button href="/merch" variant="ghost">
+              All products
+            </Button>
+          </Reveal>
         </div>
       </Container>
     </Section>

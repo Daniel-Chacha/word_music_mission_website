@@ -3,6 +3,7 @@ import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { CartSummary } from '@/components/commerce/CartSummary'
 import { CheckoutForm } from './CheckoutForm'
+import { Reveal } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = { title: 'Checkout' }
 
@@ -20,12 +21,12 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <div className="lg:border-l lg:border-rule lg:pl-14">
+        <Reveal className="lg:border-l lg:border-rule lg:pl-14">
           <p className="eyebrow">Your order</p>
           <div className="mt-8">
             <CartSummary editable={false} />
           </div>
-        </div>
+        </Reveal>
       </Container>
     </Section>
   )

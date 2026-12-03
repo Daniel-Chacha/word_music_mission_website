@@ -10,6 +10,7 @@ import { FormTabs, type TabbedForm } from '@/components/forms/FormTabs'
 import { SocialIcon } from '@/components/ui/SocialIcon'
 import { socialProfiles } from '@/lib/socials'
 import contactIcons from '@/public/images/contact-icons.jpg'
+import { Reveal } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -145,9 +146,9 @@ export default function ContactPage() {
             description="Pick what you need below. Each form sends your message straight to the team by email."
           />
 
-          <div className="mt-14">
+          <Reveal className="mt-14">
             <FormTabs forms={FORMS} />
-          </div>
+          </Reveal>
         </Container>
       </Section>
     </>

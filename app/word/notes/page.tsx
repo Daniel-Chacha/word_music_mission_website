@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { teachingNotes } from '@/content/word'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Teaching Notes',
@@ -20,7 +21,7 @@ export default function NotesPage() {
           Download these and teach them. They are free, and they are meant to be used.
         </p>
 
-        <div className="mt-14">
+        <RevealGroup className="mt-14">
           {teachingNotes.map((note) => (
             <article
               key={note.slug}
@@ -43,7 +44,7 @@ export default function NotesPage() {
               </a>
             </article>
           ))}
-        </div>
+        </RevealGroup>
       </Container>
     </Section>
   )

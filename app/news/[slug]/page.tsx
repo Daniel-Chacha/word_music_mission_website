@@ -8,6 +8,7 @@ import { Section } from '@/components/layout/Section'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ReadingProgress } from '@/components/motion/ReadingProgress'
+import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export function generateStaticParams() {
   return newsItems.map((item) => ({ slug: item.slug }))
@@ -42,17 +43,19 @@ export default async function NewsItemPage(props: PageProps<'/news/[slug]'>) {
             {item.title}
           </h1>
 
-          <div className="mt-10 space-y-6">
+          <RevealGroup className="mt-10 space-y-6">
             {item.body.map((paragraph, i) => (
               <p key={i} className="text-bone-dim">
                 {paragraph}
               </p>
             ))}
-          </div>
+          </RevealGroup>
 
-          <Button href="/news" variant="ghost" className="mt-14">
-            All news
-          </Button>
+          <Reveal className="mt-14">
+            <Button href="/news" variant="ghost">
+              All news
+            </Button>
+          </Reveal>
         </Container>
       </Section>
     </>

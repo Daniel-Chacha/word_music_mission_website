@@ -7,6 +7,7 @@ import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
 import { PhotoGrid } from './PhotoGrid'
+import { Reveal } from '@/components/motion/Reveal'
 
 export function generateStaticParams() {
   return albums.map((album) => ({ album: album.slug }))
@@ -39,9 +40,11 @@ export default async function AlbumPage(props: PageProps<'/gallery/[album]'>) {
           <PhotoGrid photos={album.photos} />
         </div>
 
-        <Button href="/gallery" variant="ghost" className="mt-14">
-          All albums
-        </Button>
+        <Reveal className="mt-14">
+          <Button href="/gallery" variant="ghost">
+            All albums
+          </Button>
+        </Reveal>
       </Container>
     </Section>
   )
