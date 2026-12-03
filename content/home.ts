@@ -5,7 +5,7 @@ import type { Photo } from './types'
  *
  * Drop each photo into public/images/ and add an entry here. `src` is the path
  * after `public`; `width` and `height` are the file's real pixel size (run
- * `file public/images/<name>`). `caption` is the short label on the thumbnail.
+ * `file public/images/<name>`). `caption` is the short label on the photo's index tab.
  * `alt` stays empty: the headline sits over the photo, so it is decorative.
  *
  * Wide landscape photos work best. The bottom is darkened behind the text and

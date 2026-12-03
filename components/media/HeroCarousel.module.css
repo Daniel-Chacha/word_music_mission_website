@@ -1,140 +1,264 @@
-/* Hero carousel motion.
-   HeroCarousel measures the first thumbnail before each move and writes its
-   box to --from-left / --from-top / --from-w / --from-h on the carousel root,
-   plus --slot (one thumbnail width and its gap). Every keyframe below reads
-   those, so the photos grow out of, and shrink back into, the thumbnail
-   strip wherever the layout has put it. */
+/* Fore-edge hero motion.
+   HeroCarousel writes the timing to custom properties on the carousel root:
+   --leaf-ms (one leaf's turn), --riffle-ms (the whole move), --inscribe-start
+   (when the copy starts to appear) and --autoplay-ms. Each leaf also carries
+   its own --delay. The values come from lib/carousel.ts, so CSS and JS share
+   one source of timing. */
 
-/* NEXT — the incoming photo grows out of the first thumbnail to full bleed. */
-.expand {
-  overflow: hidden;
-  animation: expand 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ---- The riffle -------------------------------------------------------- */
+
+/* One shared 3D space, so leaves near the edges turn with real perspective. */
+.riffle {
+  perspective: 1600px;
 }
 
-@keyframes expand {
+/* A leaf is one vertical slice of the photo, hinged on its left side. It
+   keeps preserve-3d (and so no overflow or opacity of its own) so that its
+   edge can stand at right angles to it. */
+.leaf {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation-duration: var(--leaf-ms);
+  animation-delay: var(--delay);
+  animation-fill-mode: both;
+}
+
+/* NEXT — pages lift towards the viewer and turn away, right edge first. */
+.leafOut {
+  animation-name: leafOut;
+  animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+}
+
+@keyframes leafOut {
   from {
-    left: var(--from-left);
-    top: var(--from-top);
-    width: var(--from-w);
-    height: var(--from-h);
-    border-radius: 20px;
+    transform: rotateY(0deg);
   }
   to {
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
+    transform: rotateY(-90deg);
   }
 }
 
-/* PREV — the outgoing photo shrinks back into the first thumbnail slot,
-   revealing the previous photo underneath, then fades out. */
-.shrink {
-  overflow: hidden;
-  animation: shrink 0.8s cubic-bezier(0.64, 0, 0.78, 0) forwards;
+/* PREV — the same pages laid back down, left edge first. */
+.leafIn {
+  animation-name: leafIn;
+  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-@keyframes shrink {
+@keyframes leafIn {
   from {
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
+    transform: rotateY(-90deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+
+/* The printed side, clipped to its slice of the photo. */
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The leaf darkens as it turns away from the light. */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+  opacity: 0;
+  animation-duration: var(--leaf-ms);
+  animation-delay: var(--delay);
+  animation-fill-mode: both;
+}
+
+.leafOut .face::after {
+  animation-name: shadeOut;
+  animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+}
+
+.leafIn .face::after {
+  animation-name: shadeIn;
+  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes shadeOut {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes shadeIn {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The gilded page edge. It stands at right angles to the leaf, so it is
+   hidden while the leaf lies flat and faces the viewer as the leaf turns
+   edge-on: a copper line that sweeps across the hero. */
+.edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 4px;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: linear-gradient(
+    var(--color-gold-300),
+    var(--color-gold-500) 45%,
+    var(--color-gold-700)
+  );
+  opacity: 0;
+  animation-duration: var(--leaf-ms);
+  animation-delay: var(--delay);
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+}
+
+@media (min-width: 40rem) {
+  .edge {
+    width: 6px;
+  }
+}
+
+.leafOut .edge {
+  animation-name: edgeOut;
+}
+
+.leafIn .edge {
+  animation-name: edgeIn;
+}
+
+@keyframes edgeOut {
+  40% {
+    opacity: 0.2;
   }
   85% {
     opacity: 1;
   }
   to {
-    left: var(--from-left);
-    top: var(--from-top);
-    width: var(--from-w);
-    height: var(--from-h);
-    border-radius: 20px;
     opacity: 0;
   }
 }
 
-/* Thumbnail strip. On next the strip slides left one slot and the photo
-   that just left the stage grows in at the end. On prev it slides right one
-   slot and the new first thumbnail fades in as the shrinking photo lands. */
-.stripNext {
-  animation: stripNext 0.5s ease-out;
-}
-
-@keyframes stripNext {
+@keyframes edgeIn {
   from {
-    transform: translateX(var(--slot));
-  }
-}
-
-.stripPrev {
-  animation: stripPrev 0.5s ease-out;
-}
-
-@keyframes stripPrev {
-  from {
-    transform: translateX(calc(-1 * var(--slot)));
-  }
-}
-
-.grow {
-  animation: grow 0.5s ease-out;
-}
-
-@keyframes grow {
-  from {
-    width: 0;
     opacity: 0;
   }
-}
-
-.landing {
-  animation: landing 0.8s linear;
-}
-
-@keyframes landing {
-  from,
-  80% {
-    opacity: 0;
-  }
-}
-
-/* Headline copy rises out of a blur, one line after another, once the new
-   photo has mostly arrived. */
-.reveal > * {
-  opacity: 0;
-  transform: translateY(50px);
-  filter: blur(20px);
-  animation: reveal 0.5s ease-out forwards;
-}
-
-.reveal > :nth-child(1) { animation-delay: 0.5s; }
-.reveal > :nth-child(2) { animation-delay: 0.65s; }
-.reveal > :nth-child(3) { animation-delay: 0.8s; }
-.reveal > :nth-child(4) { animation-delay: 0.95s; }
-
-@keyframes reveal {
-  to {
+  15% {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
   }
-}
-
-/* Time left until the next autoplay advance. Fills from the right edge
-   towards the left. */
-.progress {
-  transform-origin: right;
-  animation: progress var(--autoplay-ms) linear forwards;
-}
-
-@keyframes progress {
-  from {
-    transform: scaleX(0);
+  60% {
+    opacity: 0.2;
   }
   to {
-    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* The photo underneath the turning pages comes up into the light. */
+.settle {
+  animation: settle var(--riffle-ms) ease-out both;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.05);
+    filter: brightness(0.75);
+  }
+}
+
+/* ---- Fore-edge, thumb index and ribbon ------------------------------- */
+
+/* The page block seen side on: fine copper hairlines, one per page. They
+   run across the strip, so vertical on phones (bottom edge) and horizontal
+   from lg up (right edge). */
+.foreEdge {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-rule) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+@media (min-width: 64rem) {
+  .foreEdge {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--color-rule) 0 1px,
+      transparent 1px 3px
+    );
+  }
+}
+
+/* From lg up the active tab opens to show its caption; phones have no room
+   for it. The breakpoint lives here, not in a Tailwind class, because module
+   CSS sits outside Tailwind's layers and would beat `max-lg:hidden`. */
+.tabLabel {
+  display: none;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 64rem) {
+  .tabLabel {
+    display: grid;
+  }
+}
+
+[aria-current="true"] > .tabLabel {
+  grid-template-columns: 1fr;
+}
+
+/* Ribbon bookmark with a forked tail. At rest it is a short tail; while the
+   slideshow plays it hangs lower until the page turns. */
+.ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+
+.ribbonRunning {
+  animation: ribbon var(--autoplay-ms) linear forwards;
+}
+
+@keyframes ribbon {
+  from {
+    height: 12%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+/* ---- Copy ------------------------------------------------------------ */
+
+/* Each line is inscribed left to right once the last leaves have cleared
+   the copy. `backwards` drops the clip when done, so focus rings and text
+   shadows are not cut off afterwards. */
+.inscribe > * {
+  animation: inscribe 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--inscribe-start);
+}
+
+.inscribe > :nth-child(2) { animation-delay: calc(var(--inscribe-start) + 120ms); }
+.inscribe > :nth-child(3) { animation-delay: calc(var(--inscribe-start) + 240ms); }
+.inscribe > :nth-child(4) { animation-delay: calc(var(--inscribe-start) + 360ms); }
+
+@keyframes inscribe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(12px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
   }
 }
