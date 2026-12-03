@@ -10,7 +10,7 @@ export default function CheckoutPage() {
   return (
     <Section>
       <Container className="grid gap-14 lg:grid-cols-2">
-        <div>
+        <div className="intro">
           <p className="eyebrow">Checkout</p>
           <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
             Delivery details

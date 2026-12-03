@@ -11,6 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "motion": "^14.14.0",
     "next": "16.3.4",
     "nodemailer": "^10.0.16",
     "react": "19.2.8",

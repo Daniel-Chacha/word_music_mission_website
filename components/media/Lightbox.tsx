@@ -2,8 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { AnimatePresence, motion } from 'motion/react'
 import type { Photo } from '@/content/types'
+import { EASE_OUT } from '@/components/motion/Reveal'
 
+/** Which way the photos are travelling: 1 forward, -1 back. */
+type Travel = 1 | -1
+
+const slide = {
+  enter: (travel: Travel) => ({ opacity: 0, x: travel * 60 }),
+  center: { opacity: 1, x: 0 },
+  exit: (travel: Travel) => ({ opacity: 0, x: travel * -60 }),
+}
+
+/**
+ * Full-screen photo viewer. Render it inside <AnimatePresence> so it can fade
+ * out on close; photos slide in the direction the visitor is browsing.
+ */
 export function Lightbox({
   photos,
   startIndex,
@@ -13,15 +28,15 @@ export function Lightbox({
   startIndex: number
   onClose: () => void
 }) {
-  const [index, setIndex] = useState(startIndex)
+  const [[index, travel], setView] = useState<[number, Travel]>([startIndex, 1])
   const closeRef = useRef<HTMLButtonElement>(null)
 
   const next = useCallback(
-    () => setIndex((i) => (i + 1) % photos.length),
+    () => setView(([i]) => [(i + 1) % photos.length, 1]),
     [photos.length],
   )
   const previous = useCallback(
-    () => setIndex((i) => (i - 1 + photos.length) % photos.length),
+    () => setView(([i]) => [(i - 1 + photos.length) % photos.length, -1]),
     [photos.length],
   )
 
@@ -47,14 +62,18 @@ export function Lightbox({
   const photo = photos[index]
 
   return (
-    <div
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${photos.length}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
       className="fixed inset-0 z-50 flex flex-col bg-overlay p-4 lg:p-8"
     >
       <div className="flex items-center justify-between">
-        <p className="eyebrow">
+        <p className="eyebrow tabular-nums">
           {index + 1} / {photos.length}
         </p>
         <button ref={closeRef} type="button" onClick={onClose} className="p-2 text-bone">
@@ -65,23 +84,38 @@ export function Lightbox({
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center gap-4">
-        <button type="button" onClick={previous} className="shrink-0 p-3 text-gold-500">
+      <div className="flex min-h-0 flex-1 items-center justify-center gap-4">
+        <button type="button" onClick={previous} className="z-10 shrink-0 p-3 text-gold-500">
           <span className="sr-only">Previous photo</span>
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" fill="none" />
           </svg>
         </button>
 
-        <Image
-          src={photo.src}
-          alt={photo.alt}
-          width={photo.width}
-          height={photo.height}
-          className="max-h-[75vh] w-auto object-contain"
-        />
+        <div className="relative flex min-w-0 flex-1 items-center justify-center self-stretch overflow-hidden">
+          <AnimatePresence initial={false} custom={travel} mode="popLayout">
+            <motion.div
+              key={index}
+              custom={travel}
+              variants={slide}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.45, ease: EASE_OUT }}
+              className="flex max-w-full justify-center"
+            >
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
+                className="max-h-[75vh] w-auto max-w-full object-contain"
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-        <button type="button" onClick={next} className="shrink-0 p-3 text-gold-500">
+        <button type="button" onClick={next} className="z-10 shrink-0 p-3 text-gold-500">
           <span className="sr-only">Next photo</span>
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" fill="none" />
@@ -92,6 +126,6 @@ export function Lightbox({
       {photo.caption && (
         <p className="mt-4 text-center text-sm text-bone-dim">{photo.caption}</p>
       )}
-    </div>
+    </motion.div>
   )
 }

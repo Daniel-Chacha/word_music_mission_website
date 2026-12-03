@@ -5,7 +5,7 @@ import { whatsappLink } from '@/lib/whatsapp'
 
 export default function Error({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 py-32">
+    <div className="intro mx-auto w-full max-w-2xl px-6 py-32">
       <p className="eyebrow">Something went wrong</p>
       <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05]">
         We hit an error

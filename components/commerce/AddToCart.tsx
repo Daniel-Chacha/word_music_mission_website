@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useRouter } from 'next/navigation'
 import type { Product } from '@/content/types'
 import { formatKes } from '@/lib/format'
@@ -21,20 +22,33 @@ export function AddToCart({ product }: { product: Product }) {
 
   return (
     <div>
-      <p className="mt-8 text-3xl font-black text-gold-500">
-        {formatKes(variant?.priceCents ?? 0)}
+      {/* The price rolls up when a different option changes it. */}
+      <p className="mt-8 overflow-hidden text-3xl font-black text-gold-500">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={variant?.priceCents ?? 0}
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '-100%', opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-block"
+          >
+            {formatKes(variant?.priceCents ?? 0)}
+          </motion.span>
+        </AnimatePresence>
       </p>
 
       {product.variants.length > 1 && (
         <fieldset className="mt-8">
           <legend className="eyebrow">Choose an option</legend>
+          <LayoutGroup id={`variants-${product.slug}`}>
           <div className="mt-4 flex flex-wrap gap-3">
             {product.variants.map((v) => (
               <label
                 key={v.id}
-                className={`cursor-pointer border px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.12em] transition-colors ${
+                className={`relative isolate cursor-pointer border px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.12em] transition-colors ${
                   variantId === v.id
-                    ? 'border-gold-500 bg-gold-500 text-ink-900'
+                    ? 'border-gold-500 text-ink-900'
                     : 'border-rule-strong text-bone-dim hover:border-gold-500'
                 } ${v.inStock ? '' : 'cursor-not-allowed opacity-40'}`}
               >
@@ -50,10 +64,19 @@ export function AddToCart({ product }: { product: Product }) {
                   }}
                   className="sr-only"
                 />
+                {variantId === v.id && (
+                  <motion.span
+                    layoutId="variant-fill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                    className="absolute inset-0 -z-10 bg-gold-500"
+                  />
+                )}
                 {v.label}
               </label>
             ))}
           </div>
+          </LayoutGroup>
         </fieldset>
       )}
 
@@ -79,8 +102,19 @@ export function AddToCart({ product }: { product: Product }) {
           Buy now
         </button>
       </div>
-      <p aria-live="polite" className="mt-4 text-sm text-gold-300">
-        {added ? 'Added to your cart.' : ''}
+      <p aria-live="polite" className="mt-4 min-h-[1.5em] text-sm text-gold-300">
+        <AnimatePresence>
+          {added && (
+            <motion.span
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="inline-block"
+            >
+              Added to your cart.
+            </motion.span>
+          )}
+        </AnimatePresence>
       </p>
     </div>
   )

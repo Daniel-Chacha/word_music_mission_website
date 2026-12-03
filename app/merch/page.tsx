@@ -6,6 +6,7 @@ import { Section } from '@/components/layout/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ProductCard } from '@/components/commerce/ProductCard'
 import pixels from '@/components/ui/pixels.module.css'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Merchandise & Books',
@@ -19,7 +20,7 @@ export default function MerchPage() {
   return (
     <>
       <Section className={`border-y border-black/10 ${pixels.pixels}`}>
-        <Container>
+        <Container className="intro">
           <p className="eyebrow">Merchandise &amp; Books</p>
           <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
             Wear it, read it, share it
@@ -43,11 +44,11 @@ export default function MerchPage() {
                 number={`0${index + 1}`}
                 title={PRODUCT_CATEGORY_LABELS[category]}
               />
-              <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+              <RevealGroup className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
                 {items.map((product) => (
                   <ProductCard key={product.slug} product={product} />
                 ))}
-              </div>
+              </RevealGroup>
             </Container>
           </Section>
         )

@@ -97,7 +97,7 @@ export default function ContactPage() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a8c] via-[#0a0a0a4d] via-50% to-[#0a0a0a33] lg:to-transparent"
         />
-        <Container className="relative">
+        <Container className="intro relative">
           <p className="eyebrow">Contact</p>
           <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
             Talk to the team

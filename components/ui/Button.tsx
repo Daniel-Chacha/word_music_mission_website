@@ -28,7 +28,7 @@ export function Button({
   className?: string
   children: React.ReactNode
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const classes = `inline-flex items-center justify-center gap-2 font-semibold uppercase tracking-[0.12em] transition-colors ${VARIANTS[variant]} ${SIZES[size]} ${className}`
+  const classes = `inline-flex items-center justify-center gap-2 font-semibold uppercase tracking-[0.12em] transition-[color,background-color,border-color,scale] duration-200 active:scale-[0.97] ${VARIANTS[variant]} ${SIZES[size]} ${className}`
 
   if (href) {
     const external = href.startsWith('http') || href.startsWith('mailto:')

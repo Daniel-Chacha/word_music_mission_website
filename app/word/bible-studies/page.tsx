@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function BibleStudiesPage() {
   return (
     <Section>
-      <Container>
+      <Container className="intro">
         <p className="eyebrow">The Word</p>
         <h1 className="mt-6 text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           Bible Studies

@@ -41,7 +41,7 @@ export default async function ProductPage(props: PageProps<'/merch/[slug]'>) {
           />
         </div>
 
-        <div>
+        <div className="intro">
           <h1 className="text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
             {product.name}
           </h1>

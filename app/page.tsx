@@ -14,6 +14,7 @@ import { StatCounter } from '@/components/content/StatCounter'
 import { VideoCard } from '@/components/content/VideoCard'
 import pixels from '@/components/ui/pixels.module.css'
 import teamInSchool from '@/public/images/IMG_20260920_084503_143.jpg'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export default function HomePage() {
   const featured = latest(videos, 3)
@@ -49,11 +50,11 @@ export default function HomePage() {
             title="What God is doing through this team"
             description="Every figure below represents students we have stood in front of, prayed with, and continue to walk alongside."
           />
-          <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          <RevealGroup className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
             {ministry.stats.map((stat) => (
               <StatCounter key={stat.label} stat={stat} />
             ))}
-          </div>
+          </RevealGroup>
         </Container>
       </Section>
 
@@ -82,11 +83,11 @@ export default function HomePage() {
               All videos
             </Button>
           </div>
-          <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+          <RevealGroup className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
             {featured.map((video) => (
               <VideoCard key={video.slug} video={video} />
             ))}
-          </div>
+          </RevealGroup>
         </Container>
       </Section>
 

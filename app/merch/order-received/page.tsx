@@ -18,7 +18,7 @@ export default async function OrderReceivedPage(
 
   return (
     <Section>
-      <Container className="max-w-2xl">
+      <Container className="intro max-w-2xl">
         <p className="eyebrow">Order received</p>
         <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
           Thank you — God bless you

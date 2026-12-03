@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function NewsPage() {
   return (
     <Section>
-      <Container>
+      <Container className="intro">
         <p className="eyebrow">News &amp; Events</p>
         <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           Where we are going, and what God has done

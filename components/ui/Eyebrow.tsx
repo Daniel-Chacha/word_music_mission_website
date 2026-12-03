@@ -1,3 +1,5 @@
+import { Reveal } from '@/components/motion/Reveal'
+
 export function Eyebrow({
   number,
   children,
@@ -8,7 +10,9 @@ export function Eyebrow({
   return (
     <p className="eyebrow flex items-center gap-3">
       {number && <span className="text-gold-700">{number}</span>}
-      {number && <span aria-hidden="true" className="h-px w-6 bg-gold-700" />}
+      {number && (
+        <Reveal kind="drawX" as="span" delay={0.25} className="block h-px w-6 bg-gold-700" />
+      )}
       <span>{children}</span>
     </p>
   )

@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { SkipLink } from '@/components/layout/SkipLink'
 import { ThemeScript } from '@/components/layout/ThemeScript'
+import { MotionProvider } from '@/components/motion/MotionProvider'
 import './globals.css'
 
 const archivo = Archivo({
@@ -49,11 +50,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col bg-ink-900 text-bone">
         <ThemeScript />
         <SkipLink />
-        <Header />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <MotionProvider>
+          <Header />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   )

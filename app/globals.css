@@ -267,6 +267,26 @@
     --color-ink-600: #0a0a0a33;
   }
 
+  /* Page intro: the header lines of a page rise in one after another. Pure
+     CSS, so it plays on first paint without waiting for JavaScript and again
+     on every client navigation (the new page's DOM is freshly mounted).
+     Put it on the element whose direct children are the lines. */
+  .intro > * {
+    animation: intro 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .intro > :nth-child(2) { animation-delay: 90ms; }
+  .intro > :nth-child(3) { animation-delay: 180ms; }
+  .intro > :nth-child(4) { animation-delay: 270ms; }
+  .intro > :nth-child(n + 5) { animation-delay: 360ms; }
+
+  @keyframes intro {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
   .field {
     background-color: var(--color-field);
     box-shadow: var(--shadow-field);

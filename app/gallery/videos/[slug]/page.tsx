@@ -9,6 +9,7 @@ import { YouTubeFacade } from '@/components/media/YouTubeFacade'
 import { VideoCard } from '@/components/content/VideoCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Badge } from '@/components/ui/Badge'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export function generateStaticParams() {
   return videos.map((video) => ({ slug: video.slug }))
@@ -36,7 +37,7 @@ export default async function VideoPage(props: PageProps<'/gallery/videos/[slug]
   return (
     <>
       <Section>
-        <Container>
+        <Container className="intro">
           <YouTubeFacade youtubeId={video.youtubeId} title={video.title} />
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -56,11 +57,11 @@ export default async function VideoPage(props: PageProps<'/gallery/videos/[slug]
         <Section className="bg-ink-800">
           <Container>
             <SectionHeading eyebrow="Keep Watching" title="More like this" />
-            <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+            <RevealGroup className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
                 <VideoCard key={item.slug} video={item} />
               ))}
-            </div>
+            </RevealGroup>
           </Container>
         </Section>
       )}

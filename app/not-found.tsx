@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 export default function NotFound() {
   return (
     <Section>
-      <Container className="max-w-2xl">
+      <Container className="intro max-w-2xl">
         <p className="eyebrow">404</p>
         <h1 className="mt-6 text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           This page is not here

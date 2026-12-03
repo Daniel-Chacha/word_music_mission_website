@@ -9,6 +9,7 @@ import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { VideoFilter } from './VideoFilter'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Gallery',
@@ -20,7 +21,7 @@ export default function GalleryPage() {
   return (
     <>
       <Section>
-        <Container>
+        <Container className="intro">
           <p className="eyebrow">Gallery</p>
           <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
             Watch the mission
@@ -39,7 +40,7 @@ export default function GalleryPage() {
         <Container>
           <SectionHeading eyebrow="Photos" title="Moments from the field" />
 
-          <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+          <RevealGroup className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
             {latest(albums).map((album) => (
               <article key={album.slug} className="group">
                 <Link href={`/gallery/${album.slug}`}>
@@ -63,7 +64,7 @@ export default function GalleryPage() {
                 </Link>
               </article>
             ))}
-          </div>
+          </RevealGroup>
         </Container>
       </Section>
     </>

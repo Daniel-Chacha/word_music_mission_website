@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Your Cart' }
 export default function CartPage() {
   return (
     <Section>
-      <Container className="max-w-3xl">
+      <Container className="intro max-w-3xl">
         <p className="eyebrow">Your Cart</p>
         <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
           Review your order

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { site } from '@/content/site'
 import { Container } from './Container'
 import { GoldRule } from '@/components/ui/GoldRule'
+import { RevealGroup } from '@/components/motion/Reveal'
 import { SocialIcon } from '@/components/ui/SocialIcon'
 import { socialProfiles } from '@/lib/socials'
 import logo from '@/public/images/wm_logo.jpeg'
@@ -17,7 +18,7 @@ export function Footer() {
   return (
     <footer className="on-brand">
       <Container className="py-16">
-        <div className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr]">
+        <RevealGroup className="grid gap-12 lg:grid-cols-[2fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-4">
               <Image src={logo} alt="" sizes="96px" className="h-14 w-auto rounded-sm" />
@@ -70,7 +71,7 @@ export function Footer() {
               </li>
             </ul>
           </div>
-        </div>
+        </RevealGroup>
 
         <GoldRule className="my-10" />
 

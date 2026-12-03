@@ -5,6 +5,7 @@ import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { YouTubeFacade } from '@/components/media/YouTubeFacade'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'Sermons',
@@ -14,13 +15,13 @@ export const metadata: Metadata = {
 export default function SermonsPage() {
   return (
     <Section>
-      <Container>
+      <Container className="intro">
         <p className="eyebrow">The Word</p>
         <h1 className="mt-6 text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           Sermons
         </h1>
 
-        <div className="mt-14 grid gap-12 md:grid-cols-2">
+        <RevealGroup className="mt-14 grid gap-12 md:grid-cols-2">
           {latest(sermons).map((sermon) => (
             <article key={sermon.slug}>
               {sermon.youtubeId && (
@@ -38,7 +39,7 @@ export default function SermonsPage() {
               )}
             </article>
           ))}
-        </div>
+        </RevealGroup>
       </Container>
     </Section>
   )

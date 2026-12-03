@@ -8,6 +8,7 @@ import { Section } from '@/components/layout/Section'
 import { ScriptureBlock } from '@/components/content/ScriptureBlock'
 import { Button } from '@/components/ui/Button'
 import { GoldRule } from '@/components/ui/GoldRule'
+import { ReadingProgress } from '@/components/motion/ReadingProgress'
 
 export function generateStaticParams() {
   return devotionals.map((d) => ({ slug: d.slug }))
@@ -30,39 +31,42 @@ export default async function DevotionalPage(
   if (!devotional) notFound()
 
   return (
-    <Section>
-      <Container className="max-w-3xl">
-        <p className="eyebrow">{formatDate(devotional.date)}</p>
-        <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-          {devotional.title}
-        </h1>
+    <>
+      <ReadingProgress />
+      <Section>
+        <Container className="intro max-w-3xl">
+          <p className="eyebrow">{formatDate(devotional.date)}</p>
+          <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+            {devotional.title}
+          </h1>
 
-        <ScriptureBlock
-          reference={devotional.verseRef}
-          text={devotional.verseText}
-          className="mt-12"
-        />
+          <ScriptureBlock
+            reference={devotional.verseRef}
+            text={devotional.verseText}
+            className="mt-12"
+          />
 
-        <div className="mt-12 space-y-6">
-          {devotional.body.map((paragraph, i) => (
-            <p key={i} className="text-bone-dim">
-              {paragraph}
-            </p>
-          ))}
-        </div>
+          <div className="mt-12 space-y-6">
+            {devotional.body.map((paragraph, i) => (
+              <p key={i} className="text-bone-dim">
+                {paragraph}
+              </p>
+            ))}
+          </div>
 
-        {devotional.prayer && (
-          <>
-            <GoldRule className="my-12" />
-            <p className="eyebrow">Pray</p>
-            <p className="scripture mt-4 italic">{devotional.prayer}</p>
-          </>
-        )}
+          {devotional.prayer && (
+            <>
+              <GoldRule className="my-12" />
+              <p className="eyebrow">Pray</p>
+              <p className="scripture mt-4 italic">{devotional.prayer}</p>
+            </>
+          )}
 
-        <Button href="/word/devotionals" variant="ghost" className="mt-14">
-          All devotions
-        </Button>
-      </Container>
-    </Section>
+          <Button href="/word/devotionals" variant="ghost" className="mt-14">
+            All devotions
+          </Button>
+        </Container>
+      </Section>
+    </>
   )
 }

@@ -28,7 +28,7 @@ export default async function AlbumPage(props: PageProps<'/gallery/[album]'>) {
 
   return (
     <Section>
-      <Container>
+      <Container className="intro">
         <p className="eyebrow">{formatDate(album.date)}</p>
         <h1 className="mt-6 max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           {album.title}

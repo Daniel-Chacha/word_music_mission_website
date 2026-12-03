@@ -3,8 +3,15 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { AnimatePresence, motion } from 'motion/react'
 import { site } from '@/content/site'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { EASE_OUT } from '@/components/motion/Reveal'
+
+const links = {
+  closed: { opacity: 0, y: 16 },
+  open: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
+}
 
 export function MobileMenu() {
   const pathname = usePathname()
@@ -73,13 +80,18 @@ export function MobileMenu() {
         </svg>
       </button>
 
+      <AnimatePresence>
       {open && (
-        <div
+        <motion.div
           id="mobile-menu"
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12, transition: { duration: 0.2 } }}
+          transition={{ duration: 0.35, ease: EASE_OUT }}
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink-900 px-6 py-6 lg:hidden"
         >
           <div className="flex items-center justify-between">
@@ -96,27 +108,36 @@ export function MobileMenu() {
             </button>
           </div>
 
-          <nav className="mt-8 flex flex-col gap-1">
+          <motion.nav
+            initial="closed"
+            animate="open"
+            variants={{ open: { transition: { staggerChildren: 0.045, delayChildren: 0.08 } } }}
+            className="mt-8 flex flex-col gap-1"
+          >
             {site.nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpenPath(null)}
-                className="border-b border-ink-600 py-4 text-2xl font-bold tracking-[-0.01em] text-bone"
-              >
-                {item.label}
-              </Link>
+              <motion.div key={item.href} variants={links}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpenPath(null)}
+                  className="block border-b border-ink-600 py-4 text-2xl font-bold tracking-[-0.01em] text-bone"
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
             ))}
-            <Link
-              href="/support"
-              onClick={() => setOpenPath(null)}
-              className="mt-6 bg-blood px-6 py-4 text-center text-sm font-semibold uppercase tracking-[0.12em] text-white"
-            >
-              Support Us
-            </Link>
-          </nav>
-        </div>
+            <motion.div variants={links} className="mt-6">
+              <Link
+                href="/support"
+                onClick={() => setOpenPath(null)}
+                className="block bg-blood px-6 py-4 text-center text-sm font-semibold uppercase tracking-[0.12em] text-white"
+              >
+                Support Us
+              </Link>
+            </motion.div>
+          </motion.nav>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   )
 }

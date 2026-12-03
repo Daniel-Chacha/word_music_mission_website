@@ -11,6 +11,7 @@ import { ScriptureBlock } from '@/components/content/ScriptureBlock'
 import { DevotionalCard } from '@/components/content/DevotionalCard'
 import pixels from '@/components/ui/pixels.module.css'
 import openBible from '@/public/images/open-bible.jpg'
+import { RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
   title: 'The Word',
@@ -40,7 +41,7 @@ export default function WordPage() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-r from-scrim via-scrim-mid via-70% to-scrim-mid lg:to-transparent"
         />
-        <Container className="relative">
+        <Container className="intro relative">
           <p className="eyebrow">The Word of God</p>
           <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
             Feed on the Word
@@ -85,11 +86,11 @@ export default function WordPage() {
               All devotions
             </Button>
           </div>
-          <div className="mt-14 grid gap-8 md:grid-cols-3">
+          <RevealGroup className="mt-14 grid gap-8 md:grid-cols-3">
             {latest(devotionals, 3).map((devotional) => (
               <DevotionalCard key={devotional.slug} devotional={devotional} />
             ))}
-          </div>
+          </RevealGroup>
         </Container>
       </Section>
 
