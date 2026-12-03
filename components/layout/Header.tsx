@@ -46,7 +46,9 @@ export function Header() {
         <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <CartLink />
-          <Button href="/support" variant="give" className="hidden sm:inline-flex">
+          {/* Phones get Support from the menu instead. `max-sm:hidden`, not
+              `hidden sm:inline-flex`: Button's own `inline-flex` would win. */}
+          <Button href="/support" variant="give" className="max-sm:hidden">
             Support Us
           </Button>
           <MobileMenu />
