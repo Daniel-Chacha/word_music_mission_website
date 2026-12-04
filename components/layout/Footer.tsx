@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { site } from '@/content/site'
+import { getSite } from '@/lib/data'
 import { Container } from './Container'
 import { GoldRule } from '@/components/ui/GoldRule'
 import { RevealGroup } from '@/components/motion/Reveal'
@@ -11,7 +11,8 @@ import logo from '@/public/images/wm_logo.jpeg'
 const LINK_CLASS =
   'inline-flex items-center gap-3 text-sm text-bone-dim transition-colors hover:text-gold-300'
 
-export function Footer() {
+export async function Footer() {
+  const site = await getSite()
   const socials = socialProfiles(site.socials, site.socialNames)
   const email = site.contact.email.trim()
 

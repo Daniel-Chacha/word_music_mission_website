@@ -1,8 +1,5 @@
 import Image from 'next/image'
-import { site } from '@/content/site'
-import { ministry } from '@/content/ministry'
-import { videos } from '@/content/videos'
-import { heroSlides } from '@/content/home'
+import { getCollection, getHome, getImpactStats, getMinistry, getSite } from '@/lib/data'
 import { latest, todaysDevotional, currentMemoryVerse } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -16,14 +13,23 @@ import pixels from '@/components/ui/pixels.module.css'
 import teamInSchool from '@/public/images/IMG_20260920_084503_143.jpg'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [site, ministry, stats, home, videos, devotionals, memoryVerses] = await Promise.all([
+    getSite(),
+    getMinistry(),
+    getImpactStats(),
+    getHome(),
+    getCollection('videos'),
+    getCollection('devotionals'),
+    getCollection('memoryVerses'),
+  ])
   const featured = latest(videos, 3)
-  const devotional = todaysDevotional()
-  const verse = currentMemoryVerse()
+  const devotional = todaysDevotional(devotionals)
+  const verse = currentMemoryVerse(memoryVerses)
 
   return (
     <>
-      <HeroCarousel slides={heroSlides} label="Photos from the mission">
+      <HeroCarousel slides={home.heroSlides} label="Photos from the mission">
         <p className="eyebrow">Word Mission Team · Word Mission TV</p>
         <h1 className="mt-4 text-[clamp(2.5rem,6vw,5.5rem)] sm:mt-6 font-black leading-[0.92] tracking-[-0.03em]">
           Reaching the next generation
@@ -48,10 +54,10 @@ export default function HomePage() {
             eyebrow="Our Impact"
             number="01"
             title="What God is doing through this team"
-            description="Every figure below represents students we have stood in front of, prayed with, and continue to walk alongside."
+            description="Four years of school missions. Every figure below represents students we have stood in front of, prayed with, and continue to walk alongside."
           />
           <RevealGroup className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            {ministry.stats.map((stat) => (
+            {stats.map((stat) => (
               <StatCounter key={stat.label} stat={stat} />
             ))}
           </RevealGroup>
@@ -73,7 +79,7 @@ export default function HomePage() {
               </Button>
             </Reveal>
           </div>
-          <ScriptureBlock reference={verse.reference} text={verse.text} />
+          {verse && <ScriptureBlock reference={verse.reference} text={verse.text} />}
         </Container>
       </Section>
 
@@ -93,28 +99,30 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <Section className={`bg-ink-800 border-y border-black/10 ${pixels.pixels}`}>
-        <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr]">
-          <SectionHeading
-            eyebrow="The Word"
-            number="04"
-            title="Today's devotion"
-            description="A short word for students, every day."
-          />
-          <Reveal>
-            <ScriptureBlock reference={devotional.verseRef} text={devotional.verseText} />
-            <h3 className="mt-10 text-2xl font-bold">{devotional.title}</h3>
-            <p className="mt-4 text-bone-dim">{devotional.body[0]}</p>
-            <Button
-              href={`/word/devotionals/${devotional.slug}`}
-              variant="ghost"
-              className="mt-8"
-            >
-              Read today&rsquo;s word
-            </Button>
-          </Reveal>
-        </Container>
-      </Section>
+      {devotional && (
+        <Section className={`bg-ink-800 border-y border-black/10 ${pixels.pixels}`}>
+          <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr]">
+            <SectionHeading
+              eyebrow="The Word"
+              number="04"
+              title="Today's devotion"
+              description="A short word for students, every day."
+            />
+            <Reveal>
+              <ScriptureBlock reference={devotional.verseRef} text={devotional.verseText} />
+              <h3 className="mt-10 text-2xl font-bold">{devotional.title}</h3>
+              <p className="mt-4 text-bone-dim">{devotional.body[0]}</p>
+              <Button
+                href={`/word/devotionals/${devotional.slug}`}
+                variant="ghost"
+                className="mt-8"
+              >
+                Read today&rsquo;s word
+              </Button>
+            </Reveal>
+          </Container>
+        </Section>
+      )}
 
       <Section>
         <Container>

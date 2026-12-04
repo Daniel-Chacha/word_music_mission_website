@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
+import { getCollection, getEntry } from '@/lib/data'
 import { notFound } from 'next/navigation'
-import { albums } from '@/content/gallery'
-import { bySlug } from '@/lib/content'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -9,7 +8,8 @@ import { Button } from '@/components/ui/Button'
 import { PhotoGrid } from './PhotoGrid'
 import { Reveal } from '@/components/motion/Reveal'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const albums = await getCollection('albums')
   return albums.map((album) => ({ album: album.slug }))
 }
 
@@ -17,14 +17,14 @@ export async function generateMetadata(
   props: PageProps<'/gallery/[album]'>,
 ): Promise<Metadata> {
   const { album: slug } = await props.params
-  const album = bySlug(albums, slug)
+  const album = await getEntry('albums', slug)
   if (!album) return {}
   return { title: album.title, description: album.description }
 }
 
 export default async function AlbumPage(props: PageProps<'/gallery/[album]'>) {
   const { album: slug } = await props.params
-  const album = bySlug(albums, slug)
+  const album = await getEntry('albums', slug)
   if (!album) notFound()
 
   return (

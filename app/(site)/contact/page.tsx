@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { site } from '@/content/site'
+import { getSite } from '@/lib/data'
 import { whatsappLink } from '@/lib/whatsapp'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -75,7 +75,8 @@ const FORMS: TabbedForm[] = [
   },
 ]
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const site = await getSite()
   const socials = socialProfiles(site.socials, site.socialNames)
   const email = site.contact.email.trim()
   const generalChat = whatsappLink(site.contact.whatsapp, 'Hello Word Mission Team,')

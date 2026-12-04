@@ -17,8 +17,9 @@ npm run build
 
 ## How to edit the site
 
-**All editable content lives in `content/`.** You do not need to touch any
-component or page to change what the site says.
+**Once the dashboard is set up, edit content at `/dashboard`** (see *Team
+dashboard* below). The files in `content/` are what the site shows without a
+database, and what `npm run db:seed` copies in.
 
 | File | What it controls |
 |---|---|
@@ -171,12 +172,64 @@ Gmail allows roughly 500 sent emails a day per account, which is plenty here.
 
 ---
 
+## Team dashboard
+
+`/dashboard` is where the team runs the site without touching code:
+
+- **Site content**: news & events, blog posts, videos (paste the YouTube link
+  after uploading to the channel), photo albums
+- **The Word**: devotionals, Bible studies, sermons, memory verses, teaching notes
+- **Shop**: products with sizes, prices and stock, plus every order placed on the site
+- **Pages & settings**: home page photos, ministry info, team, impact figures,
+  contact and giving details
+- **Visit reports**: the team files a report after each school mission or
+  outreach. An editor approves it, and approved reports add to the public
+  impact figures (schools visited, students reached, souls won) on top of the
+  starting numbers set under *Ministry & team*. Download them as CSV.
+
+| Role | Can |
+|---|---|
+| Admin | Everything, including giving details and who has access |
+| Editor | Publish content, run the shop, review reports |
+| Reporter | File visit reports and see their own |
+
+Only invited people can sign in. They get an emailed sign-in link (no
+passwords), or use Google if it is set up.
+
+### Setting it up (once)
+
+1. Create a free project at [neon.tech](https://neon.tech) and copy its
+   connection string into `DATABASE_URL`.
+2. Fill in `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `ADMIN_EMAIL` (your own
+   address) — see `.env.example`. The Gmail settings above must be set too,
+   because sign-in links are sent by email.
+3. In Vercel → Storage, create a **Blob** store and connect it to the project;
+   that adds `BLOB_READ_WRITE_TOKEN` for photo uploads.
+4. Create the tables and copy the current content in:
+
+   ```bash
+   npm run db:push    # creates/updates the tables
+   npm run db:seed    # copies content/ into the database (safe to re-run)
+   ```
+
+5. Sign in at `/dashboard/login` with the `ADMIN_EMAIL` address, then invite
+   the team from **Team & access**.
+
+Once `DATABASE_URL` is set, the site reads from the database and the files in
+`content/` are only the starting point for `db:seed`. Without it, the site
+reads the files as before. For local development, use a separate Neon branch
+so you never edit the live site by accident.
+
+Run `npm run db:push` again after any change to `lib/db/schema.ts`.
+
+---
+
 ## Deploying to Vercel
 
 1. Push this repository to GitHub.
 2. Import it at [vercel.com/new](https://vercel.com/new) — the Next.js settings
    are detected automatically.
-3. Add the email environment variables under Settings → Environment Variables.
+3. Add the environment variables from `.env.example` under Settings → Environment Variables.
 4. Update `url` in `content/site.ts` to your real domain.
 
 Every push to `main` deploys. Every pull request gets a preview URL.

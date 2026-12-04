@@ -1,12 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { site } from '@/content/site'
-import { videos } from '@/content/videos'
-import { albums } from '@/content/gallery'
-import { devotionals, bibleStudies } from '@/content/word'
-import { newsItems } from '@/content/news'
-import { products } from '@/content/merch'
+import { getCollection, getSite } from '@/lib/data'
+import { collections } from '@/lib/cms/collections'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const site = await getSite()
   const staticPaths = [
     '',
     '/about',
@@ -17,19 +14,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/word/sermons',
     '/word/notes',
     '/news',
+    '/blog',
     '/merch',
     '/support',
     '/contact',
   ]
 
-  const dynamicPaths = [
-    ...videos.map((v) => `/gallery/videos/${v.slug}`),
-    ...albums.map((a) => `/gallery/${a.slug}`),
-    ...devotionals.map((d) => `/word/devotionals/${d.slug}`),
-    ...bibleStudies.map((s) => `/word/bible-studies/${s.slug}`),
-    ...newsItems.map((n) => `/news/${n.slug}`),
-    ...products.map((p) => `/merch/${p.slug}`),
-  ]
+  // Every collection with its own public page contributes one URL per entry.
+  const dynamicPaths = (
+    await Promise.all(
+      collections
+        .filter((c) => c.publicPath)
+        .map(async (c) => {
+          const items = (await getCollection(c.key)) as unknown as Record<string, string>[]
+          return items.map((item) => c.publicPath!.replace(':slug', item[c.keyField]))
+        }),
+    )
+  ).flat()
 
   return [...staticPaths, ...dynamicPaths].map((path) => ({
     url: `${site.url}${path}`,

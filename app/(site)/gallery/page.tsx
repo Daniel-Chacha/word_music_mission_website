@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { albums } from '@/content/gallery'
-import { videos } from '@/content/videos'
+import { getCollection } from '@/lib/data'
 import { latest } from '@/lib/content'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
@@ -17,7 +16,8 @@ export const metadata: Metadata = {
     'Videos and photos from Word Mission Team — school missions, testimonies, worship, camps, prayer meetings and mission documentaries.',
 }
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const [videos, albums] = await Promise.all([getCollection('videos'), getCollection('albums')])
   return (
     <>
       <Section>

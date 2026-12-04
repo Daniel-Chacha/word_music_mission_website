@@ -144,3 +144,35 @@ export function contactEmail(
   const text = `${preamble}\n\n${buildEnquiry(fields)}`
   return { subject: `Website: ${preamble.toLowerCase()}`, text, html: toHtml(text) }
 }
+
+/** The one-time sign-in link for the team dashboard. */
+export function signInEmail(url: string, siteName: string): EmailContent {
+  const safeUrl = escapeHtml(url)
+  return {
+    subject: `Sign in to the ${siteName} dashboard`,
+    text: [
+      `Use this link to sign in to the ${siteName} dashboard:`,
+      '',
+      url,
+      '',
+      'It works once and expires in 15 minutes. If you did not ask to sign in, ignore this email.',
+    ].join('\n'),
+    html: `<p>Use this link to sign in to the ${escapeHtml(siteName)} dashboard:</p>
+<p><a href="${safeUrl}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;font-weight:bold">Sign in</a></p>
+<p style="color:#666">It works once and expires in 15 minutes. If you did not ask to sign in, ignore this email.</p>`,
+  }
+}
+
+/** Tells an invited team member where to sign in. */
+export function inviteEmail(dashboardUrl: string, siteName: string, role: string): EmailContent {
+  return {
+    subject: `You have been added to the ${siteName} dashboard`,
+    text: [
+      `You have been added to the ${siteName} dashboard as ${role}.`,
+      '',
+      `Sign in with this email address at ${dashboardUrl}`,
+    ].join('\n'),
+    html: `<p>You have been added to the ${escapeHtml(siteName)} dashboard as <strong>${escapeHtml(role)}</strong>.</p>
+<p>Sign in with this email address at <a href="${escapeHtml(dashboardUrl)}">${escapeHtml(dashboardUrl)}</a>.</p>`,
+  }
+}

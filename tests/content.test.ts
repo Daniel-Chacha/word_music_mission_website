@@ -30,6 +30,7 @@ import {
   bibleStudies,
   sermons,
   teachingNotes,
+  memoryVerses,
 } from '@/content/word'
 import { newsItems } from '@/content/news'
 import { ministry } from '@/content/ministry'
@@ -127,7 +128,7 @@ describe('content query helpers', () => {
   })
 
   it('returns a devotional and a memory verse', () => {
-    expect(todaysDevotional().slug).toBeTruthy()
-    expect(currentMemoryVerse().reference).toBeTruthy()
+    expect(todaysDevotional(devotionals)?.slug).toBeTruthy()
+    expect(currentMemoryVerse(memoryVerses)?.reference).toBeTruthy()
   })
 })

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { site } from '@/content/site'
+import { getSite } from '@/lib/data'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
@@ -14,6 +14,7 @@ export default async function OrderReceivedPage(
 ) {
   const { ref } = await props.searchParams
   const reference = typeof ref === 'string' ? ref : null
+  const site = await getSite()
   const email = site.contact.email.trim()
 
   return (

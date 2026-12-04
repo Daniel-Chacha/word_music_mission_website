@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
+import { getCollection } from '@/lib/data'
 import Link from 'next/link'
-import { bibleStudies } from '@/content/word'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Badge } from '@/components/ui/Badge'
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   description: 'Studies for going deeper in the Word, alone or in a group.',
 }
 
-export default function BibleStudiesPage() {
+export default async function BibleStudiesPage() {
+  const bibleStudies = await getCollection('bibleStudies')
   return (
     <Section>
       <Container className="intro">

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { sermons } from '@/content/word'
+import { getCollection } from '@/lib/data'
 import { latest } from '@/lib/content'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   description: 'Messages preached on mission and at camp.',
 }
 
-export default function SermonsPage() {
+export default async function SermonsPage() {
+  const sermons = await getCollection('sermons')
   return (
     <Section>
       <Container className="intro">

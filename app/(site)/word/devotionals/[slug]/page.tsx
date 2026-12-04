@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
+import { getCollection, getEntry } from '@/lib/data'
 import { notFound } from 'next/navigation'
-import { devotionals } from '@/content/word'
-import { bySlug } from '@/lib/content'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -11,7 +10,8 @@ import { GoldRule } from '@/components/ui/GoldRule'
 import { ReadingProgress } from '@/components/motion/ReadingProgress'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const devotionals = await getCollection('devotionals')
   return devotionals.map((d) => ({ slug: d.slug }))
 }
 
@@ -19,7 +19,7 @@ export async function generateMetadata(
   props: PageProps<'/word/devotionals/[slug]'>,
 ): Promise<Metadata> {
   const { slug } = await props.params
-  const devotional = bySlug(devotionals, slug)
+  const devotional = await getEntry('devotionals', slug)
   if (!devotional) return {}
   return { title: devotional.title, description: devotional.body[0] }
 }
@@ -28,7 +28,7 @@ export default async function DevotionalPage(
   props: PageProps<'/word/devotionals/[slug]'>,
 ) {
   const { slug } = await props.params
-  const devotional = bySlug(devotionals, slug)
+  const devotional = await getEntry('devotionals', slug)
   if (!devotional) notFound()
 
   return (

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import { getCollection, getEntry } from '@/lib/data'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { newsItems, NEWS_CATEGORY_LABELS } from '@/content/news'
-import { bySlug } from '@/lib/content'
+import { NEWS_CATEGORY_LABELS } from '@/content/news'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -10,7 +11,8 @@ import { Button } from '@/components/ui/Button'
 import { ReadingProgress } from '@/components/motion/ReadingProgress'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const newsItems = await getCollection('news')
   return newsItems.map((item) => ({ slug: item.slug }))
 }
 
@@ -18,14 +20,14 @@ export async function generateMetadata(
   props: PageProps<'/news/[slug]'>,
 ): Promise<Metadata> {
   const { slug } = await props.params
-  const item = bySlug(newsItems, slug)
+  const item = await getEntry('news', slug)
   if (!item) return {}
   return { title: item.title, description: item.excerpt }
 }
 
 export default async function NewsItemPage(props: PageProps<'/news/[slug]'>) {
   const { slug } = await props.params
-  const item = bySlug(newsItems, slug)
+  const item = await getEntry('news', slug)
   if (!item) notFound()
 
   return (
@@ -42,6 +44,25 @@ export default async function NewsItemPage(props: PageProps<'/news/[slug]'>) {
           <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
             {item.title}
           </h1>
+
+          {item.image && (
+            <figure className="mt-10">
+              <div className="surface-media relative overflow-hidden bg-ink-800">
+                <Image
+                  src={item.image.src}
+                  alt={item.image.alt}
+                  width={item.image.width}
+                  height={item.image.height}
+                  sizes="(min-width: 768px) 48rem, 100vw"
+                  preload
+                  className="h-auto w-full"
+                />
+              </div>
+              {item.image.caption && (
+                <figcaption className="mt-3 text-sm text-bone-dim">{item.image.caption}</figcaption>
+              )}
+            </figure>
+          )}
 
           <RevealGroup className="mt-10 space-y-6">
             {item.body.map((paragraph, i) => (

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { site } from '@/content/site'
+import { getCollection, getSite } from '@/lib/data'
+import { getDb, isDatabaseConfigured, schema } from '@/lib/db'
 import type { CartLine } from '@/content/types'
 import { MAX_LINES, priceOrder } from '@/lib/pricing'
 import {
@@ -37,6 +38,7 @@ function parseCustomer(value: unknown): Customer | null {
 }
 
 export async function POST(request: Request) {
+  const site = await getSite()
   const fallback = `Please email us at ${site.contact.email.trim()} instead.`
 
   if (!isMailConfigured()) {
@@ -81,7 +83,7 @@ export async function POST(request: Request) {
   }
 
   // Authoritative pricing. Anything the client claimed about money is discarded.
-  const order = priceOrder(items)
+  const order = priceOrder(items, await getCollection('products'))
   if (order.lines.length === 0) {
     return NextResponse.json(
       { error: 'None of the items in your cart are available.' },
@@ -93,7 +95,7 @@ export async function POST(request: Request) {
 
   // The team's copy is the order record, so failing to send it fails the order.
   try {
-    await sendMail(teamInbox(), teamOrderEmail(reference, order, customer), customer.email)
+    await sendMail(await teamInbox(), teamOrderEmail(reference, order, customer), customer.email)
   } catch (cause) {
     console.error('Order email to team failed', cause)
     return NextResponse.json(
@@ -102,12 +104,27 @@ export async function POST(request: Request) {
     )
   }
 
+  // Recorded for the dashboard's order list. The team already has the email,
+  // so a failure here is logged rather than failing the order.
+  if (isDatabaseConfigured()) {
+    try {
+      await getDb().insert(schema.shopOrder).values({
+        reference,
+        customer,
+        lines: order.lines,
+        totalCents: order.totalCents,
+      })
+    } catch (cause) {
+      console.error(`Recording order ${reference} failed`, cause)
+    }
+  }
+
   // The customer's copy is a courtesy: the team already has the order.
   try {
     await sendMail(
       customer.email,
       customerOrderEmail(reference, order, customer, site.name),
-      teamInbox(),
+      await teamInbox(),
     )
   } catch (cause) {
     console.error(`Confirmation email for ${reference} failed`, cause)

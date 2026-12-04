@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { products } from '@/content/merch'
+import type { Product } from '@/content/types'
 import { formatKes } from '@/lib/format'
 import { SHIPPING_CENTS } from '@/lib/pricing'
 import { useCart } from '@/lib/cart-store'
@@ -10,7 +10,14 @@ import { useCart } from '@/lib/cart-store'
  * Display only. The authoritative total is recomputed server-side in
  * /api/order from the catalog — never from anything shown here.
  */
-export function CartSummary({ editable = true }: { editable?: boolean }) {
+export function CartSummary({
+  products,
+  editable = true,
+}: {
+  /** The live catalogue, passed from the page. */
+  products: Product[]
+  editable?: boolean
+}) {
   const { lines, setQuantity, remove, ready } = useCart()
 
   if (!ready) return <p className="text-bone-dim">Loading your cart…</p>

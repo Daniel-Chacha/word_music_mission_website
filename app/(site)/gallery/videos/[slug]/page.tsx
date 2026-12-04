@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import { getCollection, getEntry } from '@/lib/data'
 import { notFound } from 'next/navigation'
-import { videos, VIDEO_CATEGORY_LABELS } from '@/content/videos'
-import { bySlug, latest } from '@/lib/content'
+import { VIDEO_CATEGORY_LABELS } from '@/content/videos'
+import { latest } from '@/lib/content'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -11,7 +12,8 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Badge } from '@/components/ui/Badge'
 import { RevealGroup } from '@/components/motion/Reveal'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const videos = await getCollection('videos')
   return videos.map((video) => ({ slug: video.slug }))
 }
 
@@ -19,14 +21,14 @@ export async function generateMetadata(
   props: PageProps<'/gallery/videos/[slug]'>,
 ): Promise<Metadata> {
   const { slug } = await props.params
-  const video = bySlug(videos, slug)
+  const video = await getEntry('videos', slug)
   if (!video) return {}
   return { title: video.title, description: video.description }
 }
 
 export default async function VideoPage(props: PageProps<'/gallery/videos/[slug]'>) {
   const { slug } = await props.params
-  const video = bySlug(videos, slug)
+  const [video, videos] = await Promise.all([getEntry('videos', slug), getCollection('videos')])
   if (!video) notFound()
 
   const related = latest(

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
+import { getCollection, getEntry } from '@/lib/data'
 import { notFound } from 'next/navigation'
-import { bibleStudies } from '@/content/word'
-import { bySlug } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Badge } from '@/components/ui/Badge'
@@ -9,7 +8,8 @@ import { Button } from '@/components/ui/Button'
 import { ReadingProgress } from '@/components/motion/ReadingProgress'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const bibleStudies = await getCollection('bibleStudies')
   return bibleStudies.map((s) => ({ slug: s.slug }))
 }
 
@@ -17,7 +17,7 @@ export async function generateMetadata(
   props: PageProps<'/word/bible-studies/[slug]'>,
 ): Promise<Metadata> {
   const { slug } = await props.params
-  const study = bySlug(bibleStudies, slug)
+  const study = await getEntry('bibleStudies', slug)
   if (!study) return {}
   return { title: study.title, description: study.summary }
 }
@@ -26,7 +26,7 @@ export default async function BibleStudyPage(
   props: PageProps<'/word/bible-studies/[slug]'>,
 ) {
   const { slug } = await props.params
-  const study = bySlug(bibleStudies, slug)
+  const study = await getEntry('bibleStudies', slug)
   if (!study) notFound()
 
   return (

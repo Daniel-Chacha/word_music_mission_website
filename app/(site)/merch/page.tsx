@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { products, PRODUCT_CATEGORY_LABELS } from '@/content/merch'
+import { getCollection } from '@/lib/data'
+import { PRODUCT_CATEGORY_LABELS } from '@/content/merch'
 import type { ProductCategory } from '@/content/types'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -16,7 +17,8 @@ export const metadata: Metadata = {
 
 const ORDER: ProductCategory[] = ['apparel', 'accessory', 'book']
 
-export default function MerchPage() {
+export default async function MerchPage() {
+  const products = await getCollection('products')
   return (
     <>
       <Section className={`border-y border-black/10 ${pixels.pixels}`}>

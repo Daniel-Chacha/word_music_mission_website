@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { ministry } from '@/content/ministry'
-import { site } from '@/content/site'
+import { getImpactStats, getMinistry, getSite } from '@/lib/data'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -13,12 +12,13 @@ import pixels from '@/components/ui/pixels.module.css'
 import seedling from '@/public/images/seedling.jpg'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export const metadata: Metadata = {
-  title: 'About',
-  description: ministry.mission,
+export async function generateMetadata(): Promise<Metadata> {
+  const ministry = await getMinistry()
+  return { title: 'About', description: ministry.mission }
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [site, ministry, stats] = await Promise.all([getSite(), getMinistry(), getImpactStats()])
   return (
     <>
       <Section className={pixels.pixels}>
@@ -102,7 +102,7 @@ export default function AboutPage() {
             title="The numbers behind the mission"
           />
           <RevealGroup className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {ministry.stats.map((stat) => (
+            {stats.map((stat) => (
               <StatCounter key={stat.label} stat={stat} />
             ))}
           </RevealGroup>

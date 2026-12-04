@@ -1,5 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer'
-import { site } from '@/content/site'
+import { getSite } from '@/lib/data'
 import type { EmailContent } from './emails'
 
 export function isMailConfigured(): boolean {
@@ -7,8 +7,8 @@ export function isMailConfigured(): boolean {
 }
 
 /** Where team notifications go. Defaults to the public contact address. */
-export function teamInbox(): string {
-  return process.env.MAIL_TO?.trim() || site.contact.email.trim()
+export async function teamInbox(): Promise<string> {
+  return process.env.MAIL_TO?.trim() || (await getSite()).contact.email.trim()
 }
 
 let transporter: Transporter | undefined
@@ -33,6 +33,7 @@ export async function sendMail(
   content: EmailContent,
   replyTo?: string,
 ): Promise<void> {
+  const site = await getSite()
   await getTransporter().sendMail({
     // Gmail rewrites any other From address to the authenticated account.
     from: { name: site.name, address: process.env.GMAIL_USER! },

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { site } from '@/content/site'
+import { getSite } from '@/lib/data'
 import { whatsappLink } from '@/lib/whatsapp'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/Button'
 import { GoldRule } from '@/components/ui/GoldRule'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export const metadata: Metadata = {
-  title: 'Support the Mission',
-  description: site.giving.message,
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite()
+  return { title: 'Support the Mission', description: site.giving.message }
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -22,7 +22,8 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  const site = await getSite()
   const { mpesa, bank } = site.giving
 
   const givingEnquiry = whatsappLink(

@@ -1,4 +1,3 @@
-import { devotionals, memoryVerses } from '@/content/word'
 import type { Devotional, MemoryVerse } from '@/content/types'
 
 export function bySlug<T extends { slug: string }>(
@@ -22,12 +21,12 @@ export function byCategory<T extends { category: string }>(
   return items.filter((item) => item.category === category)
 }
 
-/** The most recent devotional. */
-export function todaysDevotional(): Devotional {
-  return latest(devotionals, 1)[0] ?? devotionals[0]
+/** The most recent devotional, or undefined when none are published. */
+export function todaysDevotional(devotionals: Devotional[]): Devotional | undefined {
+  return latest(devotionals, 1)[0]
 }
 
-/** The most recent memory verse by ISO week string. */
-export function currentMemoryVerse(): MemoryVerse {
+/** The most recent memory verse by ISO week string, or undefined when there are none. */
+export function currentMemoryVerse(memoryVerses: MemoryVerse[]): MemoryVerse | undefined {
   return [...memoryVerses].sort((a, b) => b.week.localeCompare(a.week))[0]
 }

@@ -7,7 +7,7 @@ const medium = tee.variants.find((v) => v.id === 'm')!
 
 describe('priceOrder', () => {
   it('prices a single line from the catalog', () => {
-    const order = priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 2 }])
+    const order = priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 2 }], products)
     expect(order.lines).toHaveLength(1)
     expect(order.lines[0].unitPriceCents).toBe(medium.priceCents)
     expect(order.lines[0].lineTotalCents).toBe(medium.priceCents * 2)
@@ -26,7 +26,7 @@ describe('priceOrder', () => {
         lineTotalCents: 1,
       },
     ] as never
-    const order = priceOrder(tampered)
+    const order = priceOrder(tampered, products)
     expect(order.lines[0].unitPriceCents).toBe(medium.priceCents)
     expect(order.totalCents).toBe(medium.priceCents + SHIPPING_CENTS)
   })
@@ -37,7 +37,7 @@ describe('priceOrder', () => {
       variantId: 'm',
       quantity: 20,
     }))
-    const order = priceOrder(repeated)
+    const order = priceOrder(repeated, products)
     expect(order.lines).toHaveLength(1)
     expect(order.lines[0].quantity).toBe(20)
   })
@@ -48,51 +48,51 @@ describe('priceOrder', () => {
       variantId: 'm',
       quantity: 1,
     }))
-    expect(priceOrder(many).rejected).toHaveLength(MAX_LINES)
+    expect(priceOrder(many, products).rejected).toHaveLength(MAX_LINES)
   })
 
   it('rejects an unknown product slug but keeps the rest of the cart', () => {
     const order = priceOrder([
       { slug: 'does-not-exist', variantId: 'm', quantity: 1 },
       { slug: tee.slug, variantId: 'm', quantity: 1 },
-    ])
+    ], products)
     expect(order.rejected).toHaveLength(1)
     expect(order.rejected[0].slug).toBe('does-not-exist')
     expect(order.lines).toHaveLength(1)
   })
 
   it('rejects an unknown variant', () => {
-    const order = priceOrder([{ slug: tee.slug, variantId: 'xxl', quantity: 1 }])
+    const order = priceOrder([{ slug: tee.slug, variantId: 'xxl', quantity: 1 }], products)
     expect(order.lines).toHaveLength(0)
     expect(order.rejected).toHaveLength(1)
   })
 
   it('clamps quantity to at least 1 and at most 20', () => {
     expect(
-      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 0 }]).lines[0].quantity,
+      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 0 }], products).lines[0].quantity,
     ).toBe(1)
     expect(
-      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 999 }]).lines[0].quantity,
+      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 999 }], products).lines[0].quantity,
     ).toBe(20)
     expect(
-      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: -5 }]).lines[0].quantity,
+      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: -5 }], products).lines[0].quantity,
     ).toBe(1)
   })
 
   it('floors fractional quantities', () => {
     expect(
-      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 2.9 }]).lines[0].quantity,
+      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: 2.9 }], products).lines[0].quantity,
     ).toBe(2)
   })
 
   it('treats a non-numeric quantity as one', () => {
     expect(
-      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: NaN }]).lines[0].quantity,
+      priceOrder([{ slug: tee.slug, variantId: 'm', quantity: NaN }], products).lines[0].quantity,
     ).toBe(1)
   })
 
   it('charges no shipping on an empty order', () => {
-    const order = priceOrder([])
+    const order = priceOrder([], products)
     expect(order.subtotalCents).toBe(0)
     expect(order.shippingCents).toBe(0)
     expect(order.totalCents).toBe(0)
@@ -102,7 +102,7 @@ describe('priceOrder', () => {
     const order = priceOrder([
       { slug: tee.slug, variantId: 'm', quantity: 1 },
       { slug: tee.slug, variantId: 'l', quantity: 1 },
-    ])
+    ], products)
     expect(order.shippingCents).toBe(SHIPPING_CENTS)
   })
 })

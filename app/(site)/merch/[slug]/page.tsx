@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
+import { getCollection, getEntry } from '@/lib/data'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { products } from '@/content/merch'
-import { bySlug } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
 import { AddToCart } from '@/components/commerce/AddToCart'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const products = await getCollection('products')
   return products.map((product) => ({ slug: product.slug }))
 }
 
@@ -17,14 +17,14 @@ export async function generateMetadata(
   props: PageProps<'/merch/[slug]'>,
 ): Promise<Metadata> {
   const { slug } = await props.params
-  const product = bySlug(products, slug)
+  const product = await getEntry('products', slug)
   if (!product) return {}
   return { title: product.name, description: product.description }
 }
 
 export default async function ProductPage(props: PageProps<'/merch/[slug]'>) {
   const { slug } = await props.params
-  const product = bySlug(products, slug)
+  const product = await getEntry('products', slug)
   if (!product) notFound()
 
   return (

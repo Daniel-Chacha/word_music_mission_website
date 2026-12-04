@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import { Archivo, Crimson_Pro } from 'next/font/google'
-import { site } from '@/content/site'
-import { Header } from '@/components/layout/Header'
-import { Footer } from '@/components/layout/Footer'
+import { getSite } from '@/lib/data'
 import { SkipLink } from '@/components/layout/SkipLink'
 import { ThemeScript } from '@/components/layout/ThemeScript'
 import { MotionProvider } from '@/components/motion/MotionProvider'
@@ -21,21 +19,24 @@ const crimson = Crimson_Pro({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} — ${site.tagline}`,
-    template: `%s — ${site.name}`,
-  },
-  description: site.missionStatement,
-  openGraph: {
-    type: 'website',
-    siteName: site.name,
-    title: `${site.name} — ${site.tagline}`,
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite()
+  return {
+    metadataBase: new URL(site.url),
+    title: {
+      default: `${site.name} — ${site.tagline}`,
+      template: `%s — ${site.name}`,
+    },
     description: site.missionStatement,
-    locale: 'en_KE',
-  },
-  twitter: { card: 'summary_large_image' },
+    openGraph: {
+      type: 'website',
+      siteName: site.name,
+      title: `${site.name} — ${site.tagline}`,
+      description: site.missionStatement,
+      locale: 'en_KE',
+    },
+    twitter: { card: 'summary_large_image' },
+  }
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -50,13 +51,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col bg-ink-900 text-bone">
         <ThemeScript />
         <SkipLink />
-        <MotionProvider>
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-        </MotionProvider>
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   )

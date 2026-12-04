@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { newsItems } from '@/content/news'
+import { getCollection } from '@/lib/data'
 import { latest } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   description: 'Upcoming school visits, mission reports, prayer requests and testimonies.',
 }
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const newsItems = await getCollection('news')
   return (
     <Section>
       <Container className="intro">

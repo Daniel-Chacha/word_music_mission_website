@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { devotionals } from '@/content/word'
+import { getCollection } from '@/lib/data'
 import { latest } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   description: 'A short word for students, every day.',
 }
 
-export default function DevotionalsPage() {
+export default async function DevotionalsPage() {
+  const devotionals = await getCollection('devotionals')
   return (
     <Section>
       <Container className="intro">

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { devotionals, bibleStudies, sermons, teachingNotes } from '@/content/word'
+import { getCollection } from '@/lib/data'
 import { latest, todaysDevotional, currentMemoryVerse } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -19,9 +19,16 @@ export const metadata: Metadata = {
     'Daily devotions, Bible studies, sermons, memory verses and downloadable teaching notes.',
 }
 
-export default function WordPage() {
-  const today = todaysDevotional()
-  const verse = currentMemoryVerse()
+export default async function WordPage() {
+  const [devotionals, bibleStudies, sermons, teachingNotes, memoryVerses] = await Promise.all([
+    getCollection('devotionals'),
+    getCollection('bibleStudies'),
+    getCollection('sermons'),
+    getCollection('teachingNotes'),
+    getCollection('memoryVerses'),
+  ])
+  const today = todaysDevotional(devotionals)
+  const verse = currentMemoryVerse(memoryVerses)
 
   return (
     <>
@@ -53,30 +60,34 @@ export default function WordPage() {
         </Container>
       </Section>
 
-      <Section className="bg-ink-800">
-        <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr]">
-          <SectionHeading eyebrow="Today" number="01" title="Today's devotion" />
-          <Reveal>
-            <ScriptureBlock reference={today.verseRef} text={today.verseText} />
-            <h3 className="mt-10 text-2xl font-bold">{today.title}</h3>
-            <p className="mt-4 text-bone-dim">{today.body[0]}</p>
-            <Button href={`/word/devotionals/${today.slug}`} variant="gold" className="mt-8">
-              Read it
-            </Button>
-          </Reveal>
-        </Container>
-      </Section>
+      {today && (
+        <Section className="bg-ink-800">
+          <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr]">
+            <SectionHeading eyebrow="Today" number="01" title="Today's devotion" />
+            <Reveal>
+              <ScriptureBlock reference={today.verseRef} text={today.verseText} />
+              <h3 className="mt-10 text-2xl font-bold">{today.title}</h3>
+              <p className="mt-4 text-bone-dim">{today.body[0]}</p>
+              <Button href={`/word/devotionals/${today.slug}`} variant="gold" className="mt-8">
+                Read it
+              </Button>
+            </Reveal>
+          </Container>
+        </Section>
+      )}
 
-      <Section className={`border-y border-black/10 ${pixels.pixels}`}>
-        <Container>
-          <SectionHeading eyebrow="Memory Verse" number="02" title="Hide it in your heart" />
-          <ScriptureBlock
-            reference={verse.reference}
-            text={verse.text}
-            className="mt-10 max-w-3xl"
-          />
-        </Container>
-      </Section>
+      {verse && (
+        <Section className={`border-y border-black/10 ${pixels.pixels}`}>
+          <Container>
+            <SectionHeading eyebrow="Memory Verse" number="02" title="Hide it in your heart" />
+            <ScriptureBlock
+              reference={verse.reference}
+              text={verse.text}
+              className="mt-10 max-w-3xl"
+            />
+          </Container>
+        </Section>
+      )}
 
       <Section className="bg-ink-800">
         <Container>

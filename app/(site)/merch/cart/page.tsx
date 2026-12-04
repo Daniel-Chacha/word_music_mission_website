@@ -3,10 +3,12 @@ import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
 import { CartSummary } from '@/components/commerce/CartSummary'
+import { getCollection } from '@/lib/data'
 
 export const metadata: Metadata = { title: 'Your Cart' }
 
-export default function CartPage() {
+export default async function CartPage() {
+  const products = await getCollection('products')
   return (
     <Section>
       <Container className="intro max-w-3xl">
@@ -15,7 +17,7 @@ export default function CartPage() {
           Review your order
         </h1>
         <div className="mt-14">
-          <CartSummary />
+          <CartSummary products={products} />
         </div>
         <div className="mt-10 flex flex-wrap gap-4">
           <Button href="/merch/checkout" variant="gold" size="lg">

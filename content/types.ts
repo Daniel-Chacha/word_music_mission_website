@@ -59,11 +59,16 @@ export interface SiteConfig {
   nav: NavItem[]
 }
 
+/** Visit-report total an impact figure grows with, on top of its base value. */
+export type ImpactSource = 'schools' | 'students' | 'decisions'
+
 export interface ImpactStat {
   label: string
   value: number
   suffix?: string
   note?: string
+  /** When set, approved visit reports add to `value`. */
+  source?: ImpactSource
 }
 
 export interface TeamMember {
@@ -187,6 +192,22 @@ export interface NewsItem {
   body: string[]
   location?: string
   image?: Photo
+}
+
+export interface BlogPost {
+  slug: string
+  title: string
+  date: string
+  author: string
+  excerpt: string
+  /** Markdown. */
+  body: string
+  cover?: Photo
+  tags?: string[]
+}
+
+export interface HomeContent {
+  heroSlides: Photo[]
 }
 
 export interface ProductVariant {

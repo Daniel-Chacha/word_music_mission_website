@@ -59,6 +59,7 @@ export const site: SiteConfig = {
     { label: 'Gallery', href: '/gallery' },
     { label: 'The Word', href: '/word' },
     { label: 'News', href: '/news' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Shop', href: '/merch' },
     { label: 'Contact', href: '/contact' },
   ],

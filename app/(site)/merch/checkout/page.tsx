@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { CartSummary } from '@/components/commerce/CartSummary'
+import { getCollection } from '@/lib/data'
 import { CheckoutForm } from './CheckoutForm'
 import { Reveal } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = { title: 'Checkout' }
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const products = await getCollection('products')
   return (
     <Section>
       <Container className="grid gap-14 lg:grid-cols-2">
@@ -24,7 +26,7 @@ export default function CheckoutPage() {
         <Reveal className="lg:border-l lg:border-rule lg:pl-14">
           <p className="eyebrow">Your order</p>
           <div className="mt-8">
-            <CartSummary editable={false} />
+            <CartSummary products={products} editable={false} />
           </div>
         </Reveal>
       </Container>

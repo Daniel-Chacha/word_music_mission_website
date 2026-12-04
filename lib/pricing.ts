@@ -1,5 +1,4 @@
-import { products } from '@/content/merch'
-import type { CartLine, PricedLine, PricedOrder } from '@/content/types'
+import type { CartLine, PricedLine, PricedOrder, Product } from '@/content/types'
 
 /** Flat nationwide delivery. TODO: confirm the real figure with the ministry. */
 export const SHIPPING_CENTS = 30000
@@ -19,9 +18,10 @@ function clampQuantity(quantity: number): number {
  *
  * Only slug, variantId and quantity are read from each line, so any price a
  * client invents is discarded rather than trusted. This function is the sole
- * authority on what an order costs.
+ * authority on what an order costs. `products` is the live catalogue
+ * (lib/data getCollection('products')).
  */
-export function priceOrder(lines: CartLine[]): PricedOrder {
+export function priceOrder(lines: CartLine[], products: Product[]): PricedOrder {
   const priced: PricedLine[] = []
   const rejected: CartLine[] = []
 

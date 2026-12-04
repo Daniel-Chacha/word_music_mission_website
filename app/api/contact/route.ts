@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { site } from '@/content/site'
+import { getSite } from '@/lib/data'
 import { contactEmail, isValidEmail } from '@/lib/emails'
 import { isMailConfigured, sendMail, teamInbox } from '@/lib/mail'
 
@@ -8,6 +8,7 @@ const MAX_LABEL = 60
 const MAX_VALUE = 5000
 
 export async function POST(request: Request) {
+  const site = await getSite()
   const fallback = `Please email us at ${site.contact.email.trim()} instead.`
 
   if (!isMailConfigured()) {
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
   const replyTo = Object.values(clean).find((value) => isValidEmail(value.trim()))?.trim()
 
   try {
-    await sendMail(teamInbox(), contactEmail(preamble.trim(), clean), replyTo)
+    await sendMail(await teamInbox(), contactEmail(preamble.trim(), clean), replyTo)
   } catch (cause) {
     console.error('Contact email failed', cause)
     return NextResponse.json(

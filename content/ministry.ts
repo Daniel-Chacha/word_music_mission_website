@@ -43,13 +43,13 @@ export const ministry: Ministry = {
     'TODO: Describe how the team grew and what the ministry looks like today.',
   ],
 
-  // TODO: Replace every value below with the real figure before launch.
-  // Zeros are deliberate. Never publish estimated or invented numbers —
+  // Real figures, covering the ministry's first four years.
+  // Never publish estimated or invented numbers —
   // tests/content.test.ts enforces that a non-zero stat carries no TODO note.
   stats: [
-    { label: 'Schools visited', value: 0, note: 'TODO: real figure' },
-    { label: 'Students reached', value: 0, note: 'TODO: real figure' },
-    { label: 'Decisions for Christ', value: 0, note: 'TODO: real figure' },
+    { label: 'Schools visited', value: 300, suffix: '+', source: 'schools' },
+    { label: 'Students reached', value: 150000, source: 'students' },
+    { label: 'Souls won', value: 1000, suffix: '+', source: 'decisions' },
     // { label: 'Bibles distributed', value: 0, note: 'TODO: real figure' },
   ],
 

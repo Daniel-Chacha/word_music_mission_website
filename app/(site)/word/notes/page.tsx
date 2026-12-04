@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { teachingNotes } from '@/content/word'
+import { getCollection } from '@/lib/data'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { RevealGroup } from '@/components/motion/Reveal'
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   description: 'Downloadable teaching notes and leader guides.',
 }
 
-export default function NotesPage() {
+export default async function NotesPage() {
+  const teachingNotes = await getCollection('teachingNotes')
   return (
     <Section>
       <Container className="intro">
