@@ -61,8 +61,8 @@ export function StatCounter({ stat }: { stat: ImpactStat }) {
   }, [stat.value])
 
   return (
-    <div ref={ref} className="border-t border-rule pt-6">
-      <p className="text-[clamp(2.5rem,7vw,5rem)] font-black leading-none tabular-nums text-gold-500">
+    <div ref={ref} className="@container min-w-0 border-t border-rule pt-6">
+      <p className="text-[clamp(2rem,18cqi,5rem)] font-black leading-none tabular-nums text-gold-500">
         {value.toLocaleString('en-US')}
         {stat.suffix}
       </p>
