@@ -186,6 +186,10 @@ Gmail allows roughly 500 sent emails a day per account, which is plenty here.
   outreach. An editor approves it, and approved reports add to the public
   impact figures (schools visited, students reached, souls won) on top of the
   starting numbers set under *Ministry & team*. Download them as CSV.
+  Reports are filled in on a form, not uploaded. Each one carries up to three
+  described photos (shrunk in the browser before upload), which appear on the
+  home page once approved. All other photos go in the ministry's Google
+  Drive, which keeps storage small.
 
 | Role | Can |
 |---|---|
@@ -193,18 +197,27 @@ Gmail allows roughly 500 sent emails a day per account, which is plenty here.
 | Editor | Publish content, run the shop, review reports |
 | Reporter | File visit reports and see their own |
 
-Only invited people can sign in. They get an emailed sign-in link (no
-passwords), or use Google if it is set up.
+Only invited people can sign in, through Firebase Authentication. They get
+an emailed sign-in link (no passwords) or use Google. Firebase checks who
+they are; the dashboard's own team list decides whether they get in and
+with which role.
 
 ### Setting it up (once)
 
 1. Create a free project at [neon.tech](https://neon.tech) and copy its
    connection string into `DATABASE_URL`.
-2. Fill in `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `ADMIN_EMAIL` (your own
-   address) — see `.env.example`. The Gmail settings above must be set too,
-   because sign-in links are sent by email.
-3. In Vercel → Storage, create a **Blob** store and connect it to the project;
-   that adds `BLOB_READ_WRITE_TOKEN` for photo uploads.
+2. Create a Firebase project, enable the **Email link** and **Google**
+   sign-in methods, add your domain to the authorized domains, then fill in
+   the `NEXT_PUBLIC_FIREBASE_*` and `FIREBASE_*` settings and `ADMIN_EMAIL`
+   (your own address). `.env.example` walks through each step. The Gmail
+   settings above must be set too, because the site sends sign-in links from
+   its own address.
+3. For photo and PDF uploads, create a **public-read** bucket in Neon Object
+   Storage (Neon console → Object storage) and a credential with the
+   `storage:read` and `storage:write` scopes, then fill in the
+   `NEON_STORAGE_*` settings — see `.env.example`. Files go straight from the
+   browser to the bucket; the site only hands out short-lived upload
+   permissions.
 4. Create the tables and copy the current content in:
 
    ```bash

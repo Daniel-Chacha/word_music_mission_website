@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { getCollection, getHome, getImpactStats, getMinistry, getSite } from '@/lib/data'
+import { getCollection, getFieldPhotos, getHome, getImpactStats, getMinistry, getSite } from '@/lib/data'
 import { latest, todaysDevotional, currentMemoryVerse } from '@/lib/content'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -9,12 +9,13 @@ import { HeroCarousel } from '@/components/media/HeroCarousel'
 import { ScriptureBlock } from '@/components/content/ScriptureBlock'
 import { StatCounter } from '@/components/content/StatCounter'
 import { VideoCard } from '@/components/content/VideoCard'
+import { FieldPhotos } from '@/components/content/FieldPhotos'
 import pixels from '@/components/ui/pixels.module.css'
 import teamInSchool from '@/public/images/IMG_20260920_084503_143.jpg'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export default async function HomePage() {
-  const [site, ministry, stats, home, videos, devotionals, memoryVerses] = await Promise.all([
+  const [site, ministry, stats, home, videos, devotionals, memoryVerses, fieldPhotos] = await Promise.all([
     getSite(),
     getMinistry(),
     getImpactStats(),
@@ -22,6 +23,7 @@ export default async function HomePage() {
     getCollection('videos'),
     getCollection('devotionals'),
     getCollection('memoryVerses'),
+    getFieldPhotos(),
   ])
   const featured = latest(videos, 3)
   const devotional = todaysDevotional(devotionals)
@@ -61,6 +63,14 @@ export default async function HomePage() {
               <StatCounter key={stat.label} stat={stat} />
             ))}
           </RevealGroup>
+          {fieldPhotos.length > 0 && (
+            <div className="mt-20">
+              <h3 className="text-xl font-bold">From recent visits</h3>
+              <div className="mt-8">
+                <FieldPhotos photos={fieldPhotos} />
+              </div>
+            </div>
+          )}
         </Container>
       </Section>
 

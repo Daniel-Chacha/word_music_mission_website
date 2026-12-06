@@ -1,7 +1,7 @@
 import { getCurrentUser } from '@/lib/session'
 import { can } from '@/lib/permissions'
 import { listReports } from '@/lib/report-queries'
-import { REPORT_STATUS_LABELS, toCsv, VISIT_KIND_LABELS } from '@/lib/reports'
+import { normalizePhotos, REPORT_STATUS_LABELS, toCsv, VISIT_KIND_LABELS } from '@/lib/reports'
 
 /** All visit reports (optionally one year) as a spreadsheet, for reviewers. */
 export async function GET(request: Request) {
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     [
       'Date', 'Type', 'School / place', 'Location', 'First visit', 'Students reached',
       'Decisions', 'Team', 'School contact', 'What happened', 'Testimonies', 'Challenges',
-      'Follow-up', 'Status', 'Filed by', 'Photos',
+      'Follow-up', 'Status', 'Filed by', 'Website photos',
     ],
     ...rows.map(({ report, authorName }) => [
       report.visitDate,
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
       report.followUp,
       REPORT_STATUS_LABELS[report.status],
       authorName ?? '',
-      report.photos.join(' '),
+      normalizePhotos(report.photos).map((p) => p.src).join(' '),
     ]),
   ])
 

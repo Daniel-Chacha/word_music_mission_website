@@ -1,6 +1,6 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { getDb, isDatabaseConfigured, schema } from '@/lib/db'
 import { getCollectionDef, type CollectionKey } from '@/lib/cms/collections'
 import type { SettingKey } from '@/lib/cms/settings'
@@ -15,7 +15,8 @@ import {
 } from '@/lib/cms/registry'
 import { site as staticSite } from '@/content/site'
 import { applyReportTotals, type ReportTotals } from '@/lib/impact'
-import type { ImpactStat } from '@/content/types'
+import type { ImpactStat, Photo } from '@/content/types'
+import { normalizePhotos } from '@/lib/reports'
 
 /**
  * The public site reads everything through here. With DATABASE_URL set it
@@ -122,4 +123,39 @@ export async function getReportTotals(): Promise<ReportTotals> {
 export async function getImpactStats(): Promise<ImpactStat[]> {
   const [ministry, totals] = await Promise.all([getMinistry(), getReportTotals()])
   return applyReportTotals(ministry.stats, totals)
+}
+
+/** A photo from an approved visit report, with where and when it was taken. */
+export type FieldPhoto = Photo & { place: string; visitDate: string }
+
+const cachedFieldPhotos = unstable_cache(
+  async (limit: number): Promise<FieldPhoto[]> => {
+    const r = schema.visitReport
+    const rows = await getDb()
+      .select({ photos: r.photos, school: r.school, location: r.location, visitDate: r.visitDate })
+      .from(r)
+      .where(and(eq(r.status, 'approved'), sql`jsonb_array_length(${r.photos}) > 0`))
+      .orderBy(desc(r.visitDate), desc(r.createdAt))
+      .limit(limit)
+    return rows
+      .flatMap((row) =>
+        normalizePhotos(row.photos)
+          // Older photos without a size or description are not shown publicly.
+          .filter((p) => p.width > 0 && p.height > 0 && p.alt)
+          .map((p) => ({
+            ...p,
+            place: row.location ? `${row.school}, ${row.location}` : row.school,
+            visitDate: row.visitDate,
+          })),
+      )
+      .slice(0, limit)
+  },
+  ['field-photos'],
+  { tags: [REPORTS_TAG] },
+)
+
+/** Photos from the latest approved visit reports, newest first, for the home page. */
+export async function getFieldPhotos(limit = 6): Promise<FieldPhoto[]> {
+  if (!isDatabaseConfigured()) return []
+  return cachedFieldPhotos(limit)
 }

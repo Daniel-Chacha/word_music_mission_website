@@ -1,19 +1,30 @@
 import 'server-only'
 import { cache } from 'react'
-import { headers } from 'next/headers'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getAuth, isAuthConfigured, type SessionUser } from '@/lib/auth'
+import { findUserByFirebaseUid, isAuthConfigured, SESSION_COOKIE, type SessionUser } from '@/lib/auth'
+import { adminAuth } from '@/lib/firebase/admin'
 import { can, type Permission } from '@/lib/permissions'
 
 /** The signed-in team member, or null. Deduplicated within a request. */
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   // Read the request first, so every page that checks the session is always
   // rendered per request, never prerendered, whether or not auth is set up.
-  const requestHeaders = await headers()
-  if (!isAuthConfigured()) return null
-  const session = await getAuth().api.getSession({ headers: requestHeaders })
-  if (!session) return null
-  const { id, name, email, image, role } = session.user as typeof session.user & { role: SessionUser['role'] }
+  const cookie = (await cookies()).get(SESSION_COOKIE)?.value
+  if (!cookie || !isAuthConfigured()) return null
+
+  let uid: string
+  try {
+    // checkRevoked: a removed member, or one signed out everywhere, is refused at once.
+    ;({ uid } = await adminAuth().verifySessionCookie(cookie, true))
+  } catch {
+    return null
+  }
+
+  // Removed from the team: the Firebase account may still exist, the access does not.
+  const member = await findUserByFirebaseUid(uid)
+  if (!member) return null
+  const { id, name, email, image, role } = member
   return { id, name, email, image, role }
 })
 

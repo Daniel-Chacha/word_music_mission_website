@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { authClient } from '@/lib/auth-client'
+import { endSession } from '@/lib/firebase/client'
 
 export interface NavSection {
   label: string
@@ -91,7 +91,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={async () => {
-                  await authClient.signOut()
+                  await endSession()
                   router.replace('/dashboard/login')
                   router.refresh()
                 }}

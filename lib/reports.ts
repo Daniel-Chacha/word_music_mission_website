@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { ReportStatus, VisitKind } from '@/lib/db/schema'
+import type { ReportPhoto, ReportStatus, VisitKind } from '@/lib/db/schema'
 
 export const VISIT_KIND_LABELS: Record<VisitKind, string> = {
   'school-mission': 'School mission',
@@ -28,6 +28,30 @@ const count = z
 
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters`)
 
+/** Only the best few go on the website; the full set lives in Google Drive. */
+export const MAX_REPORT_PHOTOS = 3
+
+const reportPhoto = z.object({
+  src: z.url(),
+  alt: text(200).min(1, 'Describe each photo in a few words'),
+  // 0 only for photos from before sizes were recorded; those stay off the website.
+  width: z.number().int().min(0),
+  height: z.number().int().min(0),
+})
+
+/** Reports filed before photos had descriptions stored bare URLs. */
+export function normalizePhotos(raw: unknown): ReportPhoto[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((p): ReportPhoto[] => {
+    if (typeof p === 'string') return [{ src: p, alt: '', width: 0, height: 0 }]
+    if (p && typeof p === 'object' && typeof (p as ReportPhoto).src === 'string') {
+      const { src, alt, width, height } = p as Partial<ReportPhoto>
+      return [{ src: src!, alt: alt ?? '', width: width ?? 0, height: height ?? 0 }]
+    }
+    return []
+  })
+}
+
 export const reportSchema = z
   .object({
     kind: z.enum(['school-mission', 'outreach', 'camp', 'follow-up', 'other']),
@@ -46,7 +70,7 @@ export const reportSchema = z
     testimonies: text(10_000),
     challenges: text(10_000),
     followUp: text(10_000),
-    photos: z.array(z.url()).max(30, 'Up to 30 photos'),
+    photos: z.array(reportPhoto).max(MAX_REPORT_PHOTOS, `Up to ${MAX_REPORT_PHOTOS} photos: put the rest in Google Drive`),
   })
   .refine((r) => r.decisions <= r.studentsReached || r.studentsReached === 0, {
     message: 'Decisions cannot be more than the students reached',
@@ -89,5 +113,6 @@ export function toCsv(rows: unknown[][]): string {
 export function reportToInput(report: ReportData): ReportInput {
   const input = {} as Record<string, unknown>
   for (const key of Object.keys(EMPTY_REPORT)) input[key] = report[key as keyof ReportData]
+  input.photos = normalizePhotos(report.photos)
   return input as ReportInput
 }

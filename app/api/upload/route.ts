@@ -1,47 +1,45 @@
-import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { NextResponse } from 'next/server'
 import { getCurrentUser } from '@/lib/session'
 import { can } from '@/lib/permissions'
-import { UPLOAD_RULES, uploadFolderOf } from '@/lib/uploads'
+import { UPLOAD_RULES, type UploadFolder } from '@/lib/uploads'
+import { createUploadTicket, isStorageConfigured } from '@/lib/storage'
 
 /**
- * Issues short-lived tokens so the browser uploads photos and PDFs straight
- * to Vercel Blob (files never pass through this function, so there is no
- * request-size limit). Only signed-in team members with the right role get one.
+ * Hands out short-lived upload permissions so the browser sends photos and
+ * PDFs straight to Neon Object Storage (no function request-size limit).
+ * Only signed-in team members with the right role get one.
  */
 export async function POST(request: Request) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!isStorageConfigured()) {
     return NextResponse.json(
-      { error: 'Uploads are not set up yet (BLOB_READ_WRITE_TOKEN is missing).' },
+      { error: 'Uploads are not set up yet (the NEON_STORAGE_* settings are missing).' },
       { status: 503 },
     )
   }
 
-  const body = (await request.json()) as HandleUploadBody
-
-  try {
-    const result = await handleUpload({
-      body,
-      request,
-      onBeforeGenerateToken: async (pathname) => {
-        const user = await getCurrentUser()
-        const folder = uploadFolderOf(pathname)
-        if (!user || !folder) throw new Error('Not allowed to upload')
-
-        const rule = UPLOAD_RULES[folder]
-        if (!can(user.role, rule.permission)) throw new Error('Not allowed to upload')
-
-        return {
-          allowedContentTypes: rule.contentTypes,
-          maximumSizeInBytes: rule.maxBytes,
-          // Unguessable names: nobody can find a file without being given its link.
-          addRandomSuffix: true,
-          tokenPayload: JSON.stringify({ userId: user.id }),
-        }
-      },
-    })
-    return NextResponse.json(result)
-  } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 400 })
+  const body = (await request.json().catch(() => ({}))) as {
+    folder?: unknown
+    fileName?: unknown
+    contentType?: unknown
+    size?: unknown
   }
+  const { folder, fileName, contentType, size } = body
+  if (typeof folder !== 'string' || !(folder in UPLOAD_RULES) || typeof fileName !== 'string') {
+    return NextResponse.json({ error: 'Not allowed to upload' }, { status: 400 })
+  }
+  const rule = UPLOAD_RULES[folder as UploadFolder]
+
+  const user = await getCurrentUser()
+  if (!user || !can(user.role, rule.permission)) {
+    return NextResponse.json({ error: 'Not allowed to upload' }, { status: 403 })
+  }
+  if (typeof contentType !== 'string' || !(rule.contentTypes as string[]).includes(contentType)) {
+    return NextResponse.json({ error: 'That content type is not allowed here.' }, { status: 400 })
+  }
+  // Checked here for a friendly message; the storage policy enforces it regardless.
+  if (typeof size !== 'number' || size > rule.maxBytes) {
+    return NextResponse.json({ error: 'That file is too large.' }, { status: 400 })
+  }
+
+  return NextResponse.json(await createUploadTicket(folder as UploadFolder, fileName, contentType))
 }

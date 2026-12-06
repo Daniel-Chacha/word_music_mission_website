@@ -1,22 +1,35 @@
 import 'server-only'
-import { betterAuth } from 'better-auth'
-import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { magicLink } from 'better-auth/plugins'
-import { nextCookies } from 'better-auth/next-js'
+import { headers } from 'next/headers'
 import { eq } from 'drizzle-orm'
+import type { DecodedIdToken } from 'firebase-admin/auth'
 import { getDb, isDatabaseConfigured, schema } from '@/lib/db'
-import { isMailConfigured, sendMail } from '@/lib/mail'
-import { signInEmail } from '@/lib/emails'
+import { adminAuth, isFirebaseAdminConfigured } from '@/lib/firebase/admin'
 import { normalizeEmail, roleForNewAccount } from '@/lib/permissions'
-import { site } from '@/content/site'
 import type { Role } from '@/lib/db/schema'
+import { site } from '@/content/site'
 
-export function isAuthConfigured(): boolean {
-  return isDatabaseConfigured() && Boolean(process.env.BETTER_AUTH_SECRET)
+/** `__session` is the one cookie name Firebase Hosting passes through, should the site move there. */
+export const SESSION_COOKIE = '__session'
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 14 // Firebase's maximum
+
+export function isFirebaseClientConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
+      process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN &&
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  )
 }
 
-export function isGoogleConfigured(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+export function isAuthConfigured(): boolean {
+  return isDatabaseConfigured() && isFirebaseAdminConfigured() && isFirebaseClientConfigured()
+}
+
+export type SessionUser = {
+  id: string
+  name: string
+  email: string
+  image?: string | null
+  role: Role
 }
 
 async function findInvite(email: string) {
@@ -27,106 +40,81 @@ async function findInvite(email: string) {
   return row
 }
 
-async function userExists(email: string): Promise<boolean> {
+async function findUserByEmail(email: string) {
   const [row] = await getDb()
-    .select({ id: schema.user.id })
+    .select()
     .from(schema.user)
     .where(eq(schema.user.email, normalizeEmail(email)))
-  return Boolean(row)
+  return row
+}
+
+export async function findUserByFirebaseUid(uid: string) {
+  const [row] = await getDb().select().from(schema.user).where(eq(schema.user.firebaseUid, uid))
+  return row
 }
 
 /** May this address sign in, or create an account on first sign-in? */
 export async function isAllowedToSignIn(email: string): Promise<boolean> {
-  if (await userExists(email)) return true
+  if (await findUserByEmail(email)) return true
   return roleForNewAccount(email, await findInvite(email), process.env.ADMIN_EMAIL) !== null
 }
 
-function createAuth() {
-  return betterAuth({
-    secret: process.env.BETTER_AUTH_SECRET,
-    baseURL: process.env.BETTER_AUTH_URL,
-    database: drizzleAdapter(getDb(), {
-      provider: 'pg',
-      schema: {
-        user: schema.user,
-        session: schema.session,
-        account: schema.account,
-        verification: schema.verification,
-      },
-    }),
-    user: {
-      additionalFields: {
-        // Set from the invite when the account is created; never from the client.
-        role: { type: 'string', input: false, defaultValue: 'reporter' },
-      },
-    },
-    session: {
-      expiresIn: 60 * 60 * 24 * 30,
-      updateAge: 60 * 60 * 24,
-    },
-    socialProviders: isGoogleConfigured()
-      ? {
-          google: {
-            clientId: process.env.GOOGLE_CLIENT_ID!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-            prompt: 'select_account',
-          },
-        }
-      : undefined,
-    account: {
-      // Lets someone invited by email also use "Sign in with Google" for the
-      // same address: Google verifies the address before linking.
-      accountLinking: { enabled: true, trustedProviders: ['google'] },
-    },
-    databaseHooks: {
-      user: {
-        create: {
-          // The gate: no invite (and not the bootstrap admin), no account.
-          before: async (user) => {
-            const role = roleForNewAccount(user.email, await findInvite(user.email), process.env.ADMIN_EMAIL)
-            if (!role) return false
-            return { data: { ...user, email: normalizeEmail(user.email), role } }
-          },
-          after: async (user) => {
-            await getDb().delete(schema.invite).where(eq(schema.invite.email, normalizeEmail(user.email)))
-          },
-        },
-      },
-    },
-    plugins: [
-      magicLink({
-        expiresIn: 60 * 15,
-        sendMagicLink: async ({ email, url }) => {
-          // Uninvited addresses get nothing, but the form says the same thing
-          // either way so it cannot be used to discover who is on the team.
-          if (!(await isAllowedToSignIn(email))) return
-          if (!isMailConfigured()) {
-            console.error('Magic link requested but GMAIL_USER / GMAIL_APP_PASSWORD are not set')
-            return
-          }
-          await sendMail(email, signInEmail(url, site.name))
-        },
-      }),
-      // Must stay last: lets Server Actions set the session cookie.
-      nextCookies(),
-    ],
-  })
+export class NotInvitedError extends Error {}
+
+/**
+ * The gate. A verified Firebase identity becomes a team member only if the
+ * address is already on the team, has an invite, or is in ADMIN_EMAIL.
+ * Firebase will happily create accounts for anyone; this is what keeps the
+ * dashboard invite-only.
+ */
+export async function teamMemberFor(token: DecodedIdToken): Promise<typeof schema.user.$inferSelect> {
+  const linked = await findUserByFirebaseUid(token.uid)
+  if (linked) return linked
+
+  // Only trust the address if Firebase has verified it (email link and Google both do).
+  if (!token.email || !token.email_verified) throw new NotInvitedError()
+  const email = normalizeEmail(token.email)
+  const db = getDb()
+
+  const existing = await findUserByEmail(email)
+  if (existing) {
+    const [row] = await db
+      .update(schema.user)
+      .set({ firebaseUid: token.uid, updatedAt: new Date() })
+      .where(eq(schema.user.id, existing.id))
+      .returning()
+    return row
+  }
+
+  const role = roleForNewAccount(email, await findInvite(email), process.env.ADMIN_EMAIL)
+  if (!role) throw new NotInvitedError()
+  const [row] = await db
+    .insert(schema.user)
+    .values({
+      firebaseUid: token.uid,
+      email,
+      name: (token.name as string | undefined) ?? email.split('@')[0],
+      image: (token.picture as string | undefined) ?? null,
+      role,
+    })
+    .returning()
+  await db.delete(schema.invite).where(eq(schema.invite.email, email))
+  return row
 }
 
-type Auth = ReturnType<typeof createAuth>
-let instance: Auth | undefined
-
-/** Created on first use, so the site builds and runs without auth configured. */
-export function getAuth(): Auth {
-  if (!isAuthConfigured()) throw new Error('DATABASE_URL / BETTER_AUTH_SECRET are not configured')
-  instance ??= createAuth()
-  return instance
+/** Signs the member out on every device: their session cookies stop verifying. */
+export async function revokeSessions(firebaseUid: string | null): Promise<void> {
+  if (!firebaseUid) return
+  await adminAuth()
+    .revokeRefreshTokens(firebaseUid)
+    .catch((error: unknown) => console.error('Could not revoke Firebase sessions', error))
 }
 
-export type SessionUser = {
-  id: string
-  name: string
-  email: string
-  image?: string | null
-  role: Role
+/** Where links in emails point: SITE_URL if set, otherwise the address this request came to. */
+export async function siteOrigin(): Promise<string> {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '')
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host')
+  const proto = h.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https')
+  return host ? `${proto}://${host}` : site.url
 }

@@ -12,60 +12,23 @@ import {
 } from 'drizzle-orm/pg-core'
 
 // ---------------------------------------------------------------------------
-// Better Auth tables. Property names are what Better Auth expects; column
-// names are snake_case in the database.
+// Team members. Sign-in itself is Firebase Authentication; this table holds
+// who is on the team and their role, linked to Firebase by uid.
 // ---------------------------------------------------------------------------
 
 export const ROLES = ['admin', 'editor', 'reporter'] as const
 export type Role = (typeof ROLES)[number]
 
 export const user = pgTable('user', {
-  id: text('id').primaryKey(),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  /** Set on first sign-in; a re-created Firebase account is re-linked by email. */
+  firebaseUid: text('firebase_uid').unique(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
   role: text('role').$type<Role>().notNull().default('reporter'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
-})
-
-export const session = pgTable('session', {
-  id: text('id').primaryKey(),
-  expiresAt: timestamp('expires_at').notNull(),
-  token: text('token').notNull().unique(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
-  ipAddress: text('ip_address'),
-  userAgent: text('user_agent'),
-  userId: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-})
-
-export const account = pgTable('account', {
-  id: text('id').primaryKey(),
-  accountId: text('account_id').notNull(),
-  providerId: text('provider_id').notNull(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  accessToken: text('access_token'),
-  refreshToken: text('refresh_token'),
-  idToken: text('id_token'),
-  accessTokenExpiresAt: timestamp('access_token_expires_at'),
-  refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
-  scope: text('scope'),
-  password: text('password'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
-})
-
-export const verification = pgTable('verification', {
-  id: text('id').primaryKey(),
-  identifier: text('identifier').notNull(),
-  value: text('value').notNull(),
-  expiresAt: timestamp('expires_at').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
@@ -118,6 +81,9 @@ export const setting = pgTable('setting', {
 export const REPORT_STATUSES = ['submitted', 'approved', 'returned'] as const
 export type ReportStatus = (typeof REPORT_STATUSES)[number]
 
+/** Older reports stored bare URLs; lib/reports.ts normalizes them on read. */
+export type ReportPhoto = { src: string; alt: string; width: number; height: number }
+
 export const VISIT_KINDS = ['school-mission', 'outreach', 'camp', 'follow-up', 'other'] as const
 export type VisitKind = (typeof VISIT_KINDS)[number]
 
@@ -139,7 +105,8 @@ export const visitReport = pgTable(
     testimonies: text('testimonies').notNull().default(''),
     challenges: text('challenges').notNull().default(''),
     followUp: text('follow_up').notNull().default(''),
-    photos: jsonb('photos').$type<string[]>().notNull().default([]),
+    /** The few photos shown on the website once approved. The rest go to the ministry's Google Drive. */
+    photos: jsonb('photos').$type<ReportPhoto[]>().notNull().default([]),
     status: text('status').$type<ReportStatus>().notNull().default('submitted'),
     reviewNote: text('review_note').notNull().default(''),
     authorId: text('author_id').references(() => user.id, { onDelete: 'set null' }),

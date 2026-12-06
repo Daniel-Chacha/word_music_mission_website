@@ -155,11 +155,11 @@ export function signInEmail(url: string, siteName: string): EmailContent {
       '',
       url,
       '',
-      'It works once and expires in 15 minutes. If you did not ask to sign in, ignore this email.',
+      'It works once, on any device. If you did not ask to sign in, ignore this email.',
     ].join('\n'),
     html: `<p>Use this link to sign in to the ${escapeHtml(siteName)} dashboard:</p>
 <p><a href="${safeUrl}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;font-weight:bold">Sign in</a></p>
-<p style="color:#666">It works once and expires in 15 minutes. If you did not ask to sign in, ignore this email.</p>`,
+<p style="color:#666">It works once, on any device. If you did not ask to sign in, ignore this email.</p>`,
   }
 }
 

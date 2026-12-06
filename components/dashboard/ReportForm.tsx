@@ -3,10 +3,10 @@
 import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveReport } from '@/app/dashboard/actions/reports'
-import { VISIT_KIND_LABELS, type ReportInput } from '@/lib/reports'
+import { MAX_REPORT_PHOTOS, VISIT_KIND_LABELS, type ReportInput } from '@/lib/reports'
 import type { FieldErrors } from '@/lib/cms/fields'
 import { buttonClass, inputClass, labelClass, Notice } from '@/components/dashboard/ui'
-import { uploadErrorMessage, uploadFile } from '@/components/dashboard/upload'
+import { shrinkPhoto, uploadErrorMessage, uploadFile } from '@/components/dashboard/upload'
 
 export function ReportForm({ id, initial }: { id: string | null; initial: ReportInput }) {
   const router = useRouter()
@@ -34,12 +34,23 @@ export function ReportForm({ id, initial }: { id: string | null; initial: Report
     })
   }
 
+  const photos = report.photos
+  const roomFor = MAX_REPORT_PHOTOS - photos.length
+
   async function addPhotos(files: File[]) {
-    for (const [i, file] of files.entries()) {
+    setFormError(null)
+    if (files.length > roomFor) {
+      setFormError(
+        `Only ${MAX_REPORT_PHOTOS} photos go on the website. Pick your best ${roomFor === 1 ? 'one' : roomFor} and put the rest in the ministry’s Google Drive.`,
+      )
+      files = files.slice(0, roomFor)
+    }
+    for (const [i, original] of files.entries()) {
       setUploading(`Uploading ${i + 1} of ${files.length}…`)
       try {
+        const { file, width, height } = await shrinkPhoto(original)
         const { url } = await uploadFile('reports', file)
-        setReport((r) => ({ ...r, photos: [...r.photos, url] }))
+        setReport((r) => ({ ...r, photos: [...r.photos, { src: url, alt: '', width, height }] }))
       } catch (error) {
         setFormError(uploadErrorMessage(error))
         break
@@ -47,6 +58,12 @@ export function ReportForm({ id, initial }: { id: string | null; initial: Report
     }
     setUploading(null)
   }
+
+  const setPhotoAlt = (index: number, alt: string) =>
+    set(
+      'photos',
+      photos.map((p, i) => (i === index ? { ...p, alt } : p)),
+    )
 
   return (
     <form onSubmit={submit} className="space-y-10" noValidate>
@@ -118,42 +135,68 @@ export function ReportForm({ id, initial }: { id: string | null; initial: Report
       </Section>
 
       <Section title="Photos">
-        <p className="text-xs text-bone-dim">
-          For the team’s records. They are not published on the site from here.
-        </p>
-        {report.photos.length > 0 && (
-          <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {report.photos.map((url, i) => (
-              <li key={url} className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt={`Photo ${i + 1}`} className="aspect-square w-full border border-ink-600 object-cover" />
-                <button
-                  type="button"
-                  onClick={() => set('photos', report.photos.filter((p) => p !== url))}
-                  className="absolute right-1 top-1 bg-ink-900 px-2 text-xs text-bone"
-                  aria-label={`Remove photo ${i + 1}`}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <label className={`${buttonClass.secondary} mt-4 cursor-pointer ${uploading ? 'pointer-events-none opacity-60' : ''}`}>
-          {uploading ?? 'Add photos'}
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className="sr-only"
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? [])
-              if (files.length) addPhotos(files)
-              e.target.value = ''
-            }}
-          />
-        </label>
-        {errors.photos && <p className="mt-2 text-xs text-blood-bright">{errors.photos}</p>}
+        <div className="space-y-6">
+          <div>
+            <p className={labelClass}>Photos for the website (up to {MAX_REPORT_PHOTOS})</p>
+            <p className="mt-1.5 text-xs text-bone-dim">
+              Upload only your best {MAX_REPORT_PHOTOS}: once an editor approves the report they appear on the home
+              page with the school’s name. Put all the other photos from the visit in the ministry’s Google Drive.
+              Only photos the school is happy to have shared, and no close-ups of students without permission.
+            </p>
+
+            {photos.length > 0 && (
+              <ul className="mt-4 space-y-4">
+                {photos.map((photo, i) => (
+                  <li key={photo.src} className="flex gap-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.src}
+                      alt=""
+                      className="aspect-square w-24 shrink-0 border border-ink-600 object-cover sm:w-32"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <Input
+                        label={`Describe photo ${i + 1}`}
+                        required
+                        value={photo.alt}
+                        onChange={(v) => setPhotoAlt(i, v)}
+                        error={errors[`photos.${i}.alt`]}
+                        placeholder="e.g. Students praying after the altar call"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => set('photos', photos.filter((_, j) => j !== i))}
+                        className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-bone-dim hover:text-gold-300"
+                      >
+                        Remove photo
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {roomFor > 0 && (
+              <label
+                className={`${buttonClass.secondary} mt-4 cursor-pointer ${uploading ? 'pointer-events-none opacity-60' : ''}`}
+              >
+                {uploading ?? (photos.length ? 'Add another photo' : 'Add photos')}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? [])
+                    if (files.length) addPhotos(files)
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+            )}
+            {errors.photos && <p className="mt-2 text-xs text-blood-bright">{errors.photos}</p>}
+          </div>
+        </div>
       </Section>
 
       <div className="flex flex-wrap gap-3 border-t border-ink-600 pt-6">

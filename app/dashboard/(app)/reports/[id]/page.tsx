@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { requirePermission } from '@/lib/session'
 import { can, canEditReport, canViewReport } from '@/lib/permissions'
 import { getReport } from '@/lib/report-queries'
-import { REPORT_STATUS_LABELS, REPORT_STATUS_TONES, reportToInput, VISIT_KIND_LABELS } from '@/lib/reports'
+import { normalizePhotos, REPORT_STATUS_LABELS, REPORT_STATUS_TONES, reportToInput, VISIT_KIND_LABELS } from '@/lib/reports'
 import { formatDate } from '@/lib/format'
 import { reviewReport } from '@/app/dashboard/actions/reports'
 import { ReportForm } from '@/components/dashboard/ReportForm'
@@ -33,6 +33,7 @@ export default async function ReportPage(props: PageProps<'/dashboard/reports/[i
   const { report, authorName, reviewerName } = row
   const editable = canEditReport(user.role, user.id, report)
   const reviewer = can(user.role, 'reports:review')
+  const photos = normalizePhotos(report.photos)
 
   if (edit && editable) {
     return (
@@ -92,16 +93,21 @@ export default async function ReportPage(props: PageProps<'/dashboard/reports/[i
           <Block label="Challenges" text={report.challenges} />
           <Block label="Follow-up needed" text={report.followUp} />
 
-          {report.photos.length > 0 && (
+          {photos.length > 0 && (
             <div>
-              <p className={labelClass}>Photos</p>
+              <p className={labelClass}>Photos for the website</p>
               <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {report.photos.map((url, i) => (
-                  <li key={url}>
-                    <a href={url} target="_blank" rel="noopener noreferrer">
+                {photos.map((photo, i) => (
+                  <li key={photo.src}>
+                    <a href={photo.src} target="_blank" rel="noopener noreferrer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt={`Photo ${i + 1} from the visit`} className="aspect-[4/3] w-full border border-ink-600 object-cover" />
+                      <img
+                        src={photo.src}
+                        alt={photo.alt || `Photo ${i + 1} from the visit`}
+                        className="aspect-[4/3] w-full border border-ink-600 object-cover"
+                      />
                     </a>
+                    {photo.alt && <p className="mt-1 text-xs text-bone-dim">{photo.alt}</p>}
                   </li>
                 ))}
               </ul>
@@ -157,7 +163,8 @@ export default async function ReportPage(props: PageProps<'/dashboard/reports/[i
                   )}
                 </div>
                 <p className="text-xs text-bone-dim">
-                  Approving adds this visit’s numbers to the figures on the website.
+                  Approving adds this visit’s numbers to the figures on the website
+                  {photos.length > 0 && ' and shows its photos on the home page'}.
                 </p>
               </form>
             </Panel>

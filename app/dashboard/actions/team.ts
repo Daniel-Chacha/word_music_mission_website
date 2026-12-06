@@ -9,6 +9,7 @@ import { normalizeEmail, ROLE_LABELS } from '@/lib/permissions'
 import { isMailConfigured, sendMail } from '@/lib/mail'
 import { inviteEmail } from '@/lib/emails'
 import { getSite } from '@/lib/data'
+import { revokeSessions, siteOrigin } from '@/lib/auth'
 
 export type TeamActionState = { error?: string; success?: string } | null
 
@@ -36,8 +37,7 @@ export async function inviteMember(_prev: TeamActionState, formData: FormData): 
   if (isMailConfigured()) {
     try {
       const site = await getSite()
-      const base = process.env.BETTER_AUTH_URL ?? site.url
-      await sendMail(email, inviteEmail(`${base.replace(/\/$/, '')}/dashboard/login`, site.name, ROLE_LABELS[role]))
+      await sendMail(email, inviteEmail(`${await siteOrigin()}/dashboard/login`, site.name, ROLE_LABELS[role]))
       emailed = true
     } catch (error) {
       console.error('Invite email failed', error)
@@ -73,8 +73,13 @@ export async function removeMember(formData: FormData): Promise<void> {
   const admin = await requirePermission('team')
   const userId = String(formData.get('userId') ?? '')
   if (!userId || userId === admin.id) return
-  // Sessions go with the user (cascade), so they are signed out everywhere.
-  // Their reports and edits stay, attributed to "former team member".
-  await getDb().delete(schema.user).where(eq(schema.user.id, userId))
+  // Without a team row their session no longer passes requireUser(); revoking
+  // also stops it verifying at all. Their reports and edits stay, attributed
+  // to "former team member".
+  const [removed] = await getDb()
+    .delete(schema.user)
+    .where(eq(schema.user.id, userId))
+    .returning({ firebaseUid: schema.user.firebaseUid })
+  await revokeSessions(removed?.firebaseUid ?? null)
   revalidatePath('/dashboard/team')
 }
