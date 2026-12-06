@@ -45,7 +45,7 @@ export const invite = pgTable('invite', {
 })
 
 // ---------------------------------------------------------------------------
-// Site content. Every list on the public site (news, blog, videos, albums,
+// Site content. Every list on the public site (outreach, blog, videos, albums,
 // devotionals, products…) is a collection of entries; the shape of `data` is
 // checked against the collection's schema in lib/cms/collections.ts.
 // ---------------------------------------------------------------------------

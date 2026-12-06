@@ -1,14 +1,3 @@
-import type { PricedOrder } from '@/content/types'
-import { formatKes } from './format'
-
-export interface Customer {
-  name: string
-  email: string
-  phone: string
-  location: string
-  notes?: string
-}
-
 export interface EmailContent {
   subject: string
   text: string
@@ -56,84 +45,8 @@ export function buildEnquiry(fields: Record<string, string>): string {
 }
 
 /** `WMT-<time>-<random>`: short enough to read out over the phone. */
-export function orderReference(now = Date.now(), random = Math.random()): string {
-  const suffix = Math.floor(random * 36 ** 4)
-    .toString(36)
-    .padStart(4, '0')
-  return `WMT-${now.toString(36)}-${suffix}`.toUpperCase()
-}
-
-function orderLines(order: PricedOrder): string[] {
-  return [
-    ...order.lines.map(
-      (l) => `${l.name} · ${l.variantLabel} × ${l.quantity} — ${formatKes(l.lineTotalCents)}`,
-    ),
-    '',
-    `Subtotal: ${formatKes(order.subtotalCents)}`,
-    `Delivery: ${formatKes(order.shippingCents)}`,
-    `Total: ${formatKes(order.totalCents)}`,
-  ]
-}
-
 function toHtml(text: string): string {
   return `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(text)}</div>`
-}
-
-/** The email the team receives. Replying goes straight to the customer. */
-export function teamOrderEmail(
-  reference: string,
-  order: PricedOrder,
-  customer: Customer,
-): EmailContent {
-  const text = [
-    `New shop order ${reference}`,
-    '',
-    'CUSTOMER',
-    buildEnquiry({
-      Name: customer.name,
-      Phone: customer.phone,
-      Email: customer.email,
-      'Delivery location': customer.location,
-      Notes: customer.notes ?? '',
-    }),
-    '',
-    'ORDER',
-    ...orderLines(order),
-    '',
-    'Next step: contact the customer to arrange delivery and share payment details.',
-  ].join('\n')
-
-  return { subject: `New order ${reference} — ${customer.name}`, text, html: toHtml(text) }
-}
-
-/**
- * The confirmation the customer receives.
- *
- * Anyone can type any address into checkout, so this goes to an unverified
- * inbox. It therefore carries only catalogue data and the reference, plus a
- * name already restricted by isValidName — never the free-text location,
- * phone or notes, which would let someone send arbitrary text from our account.
- */
-export function customerOrderEmail(
-  reference: string,
-  order: PricedOrder,
-  customer: Customer,
-  teamName: string,
-): EmailContent {
-  const text = [
-    `Hello ${customer.name},`,
-    '',
-    `Thank you for your order. We have received it, and a member of ${teamName} will contact you by phone or email to arrange delivery and share payment details.`,
-    '',
-    `Order reference: ${reference}`,
-    '',
-    ...orderLines(order),
-    '',
-    'God bless you,',
-    teamName,
-  ].join('\n')
-
-  return { subject: `Your order ${reference} — ${teamName}`, text, html: toHtml(text) }
 }
 
 /** A contact-page form submission, sent to the team. */

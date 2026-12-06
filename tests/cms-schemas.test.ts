@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as s from '@/lib/cms/schemas'
-import { newsItems } from '@/content/news'
+import { outreachItems } from '@/content/outreach'
 import { posts } from '@/content/blog'
 import { videos } from '@/content/videos'
 import { albums } from '@/content/gallery'
@@ -13,7 +13,7 @@ import { heroSlides } from '@/content/home'
 // The dashboard saves through these schemas, and the site falls back to the
 // files in content/ without a database. Both must describe the same shapes.
 const cases: [string, { parse: (v: unknown) => unknown }, unknown[]][] = [
-  ['news', s.newsSchema, newsItems],
+  ['outreach', s.outreachSchema, outreachItems],
   ['posts', s.postSchema, posts],
   ['videos', s.videoSchema, videos],
   ['albums', s.albumSchema, albums],

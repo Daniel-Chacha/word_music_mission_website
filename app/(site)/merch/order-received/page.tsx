@@ -1,33 +1,36 @@
 import type { Metadata } from 'next'
 import { getSite } from '@/lib/data'
+import { whatsappLink } from '@/lib/whatsapp'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
+import { SendOnWhatsApp } from './SendOnWhatsApp'
 
 export const metadata: Metadata = {
-  title: 'Order Received',
+  title: 'Send Your Order',
   robots: { index: false, follow: false },
 }
 
-export default async function OrderReceivedPage(
-  props: PageProps<'/merch/order-received'>,
-) {
+export default async function OrderReceivedPage(props: PageProps<'/merch/order-received'>) {
   const { ref } = await props.searchParams
-  const reference = typeof ref === 'string' ? ref : null
+  const reference = typeof ref === 'string' && /^WMT-[0-9A-Z]+-[0-9A-Z]+$/.test(ref) ? ref : null
   const site = await getSite()
-  const email = site.contact.email.trim()
+  const chatUrl = whatsappLink(
+    site.contact.whatsapp,
+    reference ? `Hello! I placed order ${reference} on the website.` : 'Hello! I have a question about the shop.',
+  )
 
   return (
     <Section>
       <Container className="intro max-w-2xl">
-        <p className="eyebrow">Order received</p>
+        <p className="eyebrow">One last step</p>
         <h1 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-          Thank you — God bless you
+          Send your order on WhatsApp
         </h1>
 
         <p className="mt-6 text-bone-dim">
-          We have received your order and sent a copy to your email. A member of our
-          team will contact you shortly to arrange delivery and share payment details.
+          Your order is ready. Tap the button to open WhatsApp with it already written out, then press
+          send. We will reply there with the delivery cost and how to pay.
         </p>
 
         {reference && (
@@ -37,11 +40,18 @@ export default async function OrderReceivedPage(
           </div>
         )}
 
-        <p className="mt-10 text-sm text-bone-dim">
-          Questions about your order? Email us at{' '}
-          <a href={`mailto:${email}`} className="text-gold-300 hover:underline">
-            {email}
-          </a>
+        <div className="mt-10">
+          {reference ? (
+            <SendOnWhatsApp reference={reference} fallbackUrl={chatUrl} />
+          ) : (
+            <Button href={chatUrl} variant="gold">
+              Message us on WhatsApp
+            </Button>
+          )}
+        </div>
+
+        <p className="mt-6 text-sm text-bone-dim">
+          WhatsApp did not open? Message us on {site.contact.whatsapp}
           {reference && ' and include your order reference'}.
         </p>
 

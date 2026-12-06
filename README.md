@@ -28,7 +28,7 @@ database, and what `npm run db:seed` copies in.
 | `content/videos.ts` | Word Mission TV entries (YouTube IDs, titles, categories) |
 | `content/gallery.ts` | Photo albums |
 | `content/word.ts` | Devotionals, Bible studies, sermons, memory verses, teaching notes |
-| `content/news.ts` | Upcoming visits, mission reports, prayer requests, testimonies |
+| `content/outreach.ts` | Outreach page: upcoming visits, mission reports, prayer requests, testimonies |
 | `content/merch.ts` | Products, sizes and prices |
 
 These files are type-checked. If you make a mistake — a missing field, a typo in
@@ -108,9 +108,9 @@ Two paragraphs of the `story` array are placeholders.
 Every `youtubeId` is a placeholder (`AAAAAAAAAAA` and similar). A wrong ID
 shows a blank thumbnail.
 
-### 6. News, testimonies and photos
+### 6. Outreach, testimonies and photos
 
-- `content/news.ts` — real events, reports and prayer points
+- `content/outreach.ts` — real events, reports and prayer points
 - `content/gallery.ts` — real photographs with real alt text
 
 **Publish a student testimony only with that student's explicit permission**,
@@ -152,23 +152,25 @@ team by email, from a Gmail account, and a member of the team follows up.
 4. Optionally set `MAIL_TO` to the inbox that should receive orders and
    messages. It defaults to the contact email in `content/site.ts`.
 
-Without these the site still runs, but submitting an order or a contact form
-shows an "email us instead" message.
+Without these the site still runs, but the contact forms show an "email us
+instead" message. Shop orders do not use email: they go through WhatsApp.
 
 ### How an order flows
 
 ```
 cart (browser)
-  → checkout form: name, email, phone, delivery location
+  → checkout form: name, WhatsApp number, delivery location (email optional)
   → POST /api/order
-  → server re-prices every line from content/merch.ts   ← client prices ignored
-  → email to the team (reply goes straight to the customer)
-  → confirmation email to the customer
-  → /merch/order-received
-  → the team contacts the customer to arrange delivery and payment
+  → server re-prices every line from the products   ← client prices ignored
+  → order saved for the dashboard (Shop → Orders)
+  → /merch/order-received: "Send order on WhatsApp" opens a chat with the
+    ministry's number (contact.whatsapp) with the order already written out
+  → the customer presses send; the team replies there with the delivery
+    cost and how to pay
 ```
 
-Gmail allows roughly 500 sent emails a day per account, which is plenty here.
+Set the real number under *Site details → WhatsApp number* in the dashboard
+(or `contact.whatsapp` in `content/site.ts`): every order goes to it.
 
 ---
 
@@ -176,7 +178,7 @@ Gmail allows roughly 500 sent emails a day per account, which is plenty here.
 
 `/dashboard` is where the team runs the site without touching code:
 
-- **Site content**: news & events, blog posts, videos (paste the YouTube link
+- **Site content**: outreach posts, blog posts, videos (paste the YouTube link
   after uploading to the channel), photo albums
 - **The Word**: devotionals, Bible studies, sermons, memory verses, teaching notes
 - **Shop**: products with sizes, prices and stock, plus every order placed on the site

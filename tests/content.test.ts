@@ -32,7 +32,7 @@ import {
   teachingNotes,
   memoryVerses,
 } from '@/content/word'
-import { newsItems } from '@/content/news'
+import { outreachItems } from '@/content/outreach'
 import { ministry } from '@/content/ministry'
 import {
   bySlug,
@@ -55,7 +55,7 @@ describe('content integrity', () => {
     expectUniqueSlugs(bibleStudies, 'bibleStudies')
     expectUniqueSlugs(sermons, 'sermons')
     expectUniqueSlugs(teachingNotes, 'teachingNotes')
-    expectUniqueSlugs(newsItems, 'newsItems')
+    expectUniqueSlugs(outreachItems, 'outreachItems')
   })
 
   it('uses well-formed YouTube ids', () => {
@@ -70,7 +70,7 @@ describe('content integrity', () => {
   })
 
   it('uses ISO dates everywhere', () => {
-    const dated = [...videos, ...albums, ...devotionals, ...sermons, ...newsItems]
+    const dated = [...videos, ...albums, ...devotionals, ...sermons, ...outreachItems]
     for (const item of dated) {
       expect(item.date, item.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     }

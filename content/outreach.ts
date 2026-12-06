@@ -1,7 +1,7 @@
-import type { NewsItem } from './types'
+import type { OutreachItem } from './types'
 
 // TODO: Replace with real events, reports, prayer points and testimonies.
-export const newsItems: NewsItem[] = [
+export const outreachItems: OutreachItem[] = [
   {
     slug: 'upcoming-school-visits-term-three',
     title: 'Upcoming School Visits — Term Three',
@@ -47,7 +47,7 @@ export const newsItems: NewsItem[] = [
   },
 ]
 
-export const NEWS_CATEGORY_LABELS: Record<NewsItem['category'], string> = {
+export const OUTREACH_CATEGORY_LABELS: Record<OutreachItem['category'], string> = {
   'upcoming-visit': 'Upcoming Visit',
   'mission-report': 'Mission Report',
   'prayer-request': 'Prayer Request',

@@ -6,7 +6,7 @@ import { options, type Field } from './fields'
  * fallback files live in lib/cms/registry.ts (server only).
  */
 
-export const NEWS_LABELS = {
+export const OUTREACH_LABELS = {
   'upcoming-visit': 'Upcoming Visit',
   'mission-report': 'Mission Report',
   'prayer-request': 'Prayer Request',
@@ -36,7 +36,7 @@ export const PRODUCT_LABELS = {
 }
 
 export type CollectionKey =
-  | 'news'
+  | 'outreach'
   | 'posts'
   | 'videos'
   | 'albums'
@@ -80,20 +80,20 @@ const photoNote =
 
 export const collections: CollectionDef[] = [
   {
-    key: 'news',
+    key: 'outreach',
     group: 'content',
-    label: 'News & events',
-    singular: 'news item',
+    label: 'Outreach',
+    singular: 'outreach post',
     description: 'Upcoming visits, mission reports, prayer requests and testimonies.',
     keyField: 'slug',
     titleField: 'title',
     dateField: 'date',
-    publicPath: '/news/:slug',
+    publicPath: '/outreach/:slug',
     empty: { category: 'upcoming-visit', body: [] },
     fields: [
       { name: 'title', label: 'Title', kind: 'text', required: true },
       slugField,
-      { name: 'category', label: 'Category', kind: 'select', options: options(NEWS_LABELS) },
+      { name: 'category', label: 'Category', kind: 'select', options: options(OUTREACH_LABELS) },
       { name: 'date', label: 'Date', kind: 'date', required: true, help: 'For an upcoming visit, the day of the visit.' },
       { name: 'location', label: 'Location', kind: 'text', help: 'School or town, if any.' },
       { name: 'excerpt', label: 'Summary', kind: 'textarea', required: true, help: 'One or two sentences shown in the list.' },

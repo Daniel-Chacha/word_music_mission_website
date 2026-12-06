@@ -177,16 +177,16 @@ export interface TeachingNote {
   pages?: number
 }
 
-export type NewsCategory =
+export type OutreachCategory =
   | 'upcoming-visit'
   | 'mission-report'
   | 'prayer-request'
   | 'testimony'
 
-export interface NewsItem {
+export interface OutreachItem {
   slug: string
   title: string
-  category: NewsCategory
+  category: OutreachCategory
   date: string
   excerpt: string
   body: string[]
@@ -249,8 +249,7 @@ export interface PricedLine {
 
 export interface PricedOrder {
   lines: PricedLine[]
-  subtotalCents: number
-  shippingCents: number
+  /** Items only. Delivery is agreed with the customer when the team calls. */
   totalCents: number
   rejected: CartLine[]
 }

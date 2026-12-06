@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import type { Product } from '@/content/types'
 import { formatKes } from '@/lib/format'
-import { SHIPPING_CENTS } from '@/lib/pricing'
 import { useCart } from '@/lib/cart-store'
 
 /**
@@ -100,24 +99,14 @@ export function CartSummary({
       ))}
 
       <div className="border-t border-rule pt-6">
-        <Row label="Subtotal" value={formatKes(subtotal)} />
-        <Row label="Delivery" value={formatKes(SHIPPING_CENTS)} />
-        <div className="mt-4 flex justify-between border-t border-ink-600 pt-4">
+        <div className="flex justify-between">
           <span className="eyebrow">Total</span>
-          <span className="font-mono text-2xl font-bold text-gold-500">
-            {formatKes(subtotal + SHIPPING_CENTS)}
-          </span>
+          <span className="font-mono text-2xl font-bold text-gold-500">{formatKes(subtotal)}</span>
         </div>
+        <p className="mt-3 text-xs text-bone-dim">
+          Delivery is not included. We agree it with you when we call, depending on where you are.
+        </p>
       </div>
-    </div>
-  )
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between py-2">
-      <span className="text-sm text-bone-dim">{label}</span>
-      <span className="font-mono text-sm text-bone">{value}</span>
     </div>
   )
 }

@@ -10,14 +10,14 @@ import type {
   HomeContent,
   MemoryVerse,
   Ministry,
-  NewsItem,
+  OutreachItem,
   Product,
   Sermon,
   SiteConfig,
   TeachingNote,
   Video,
 } from '@/content/types'
-import { newsItems } from '@/content/news'
+import { outreachItems } from '@/content/outreach'
 import { posts } from '@/content/blog'
 import { videos } from '@/content/videos'
 import { albums } from '@/content/gallery'
@@ -28,7 +28,7 @@ import { ministry } from '@/content/ministry'
 import { heroSlides } from '@/content/home'
 
 export interface CollectionTypes {
-  news: NewsItem
+  outreach: OutreachItem
   posts: BlogPost
   videos: Video
   albums: Album
@@ -50,7 +50,7 @@ export interface SettingTypes {
 export const collectionRegistry: {
   [K in CollectionKey]: { schema: z.ZodType<CollectionTypes[K]>; fallback: CollectionTypes[K][] }
 } = {
-  news: { schema: schemas.newsSchema, fallback: newsItems },
+  outreach: { schema: schemas.outreachSchema, fallback: outreachItems },
   posts: { schema: schemas.postSchema, fallback: posts },
   videos: { schema: schemas.videoSchema, fallback: videos },
   albums: { schema: schemas.albumSchema, fallback: albums },

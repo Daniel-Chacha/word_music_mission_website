@@ -1,8 +1,5 @@
 import type { CartLine, PricedLine, PricedOrder, Product } from '@/content/types'
 
-/** Flat nationwide delivery. TODO: confirm the real figure with the ministry. */
-export const SHIPPING_CENTS = 30000
-
 const MAX_QUANTITY_PER_LINE = 20
 
 /** More distinct lines than the whole catalogue could ever need. */
@@ -14,7 +11,8 @@ function clampQuantity(quantity: number): number {
 }
 
 /**
- * Re-prices a cart from the catalog.
+ * Re-prices a cart from the catalog. Items only: delivery depends on where
+ * the customer is, so the team agrees it with them when they call.
  *
  * Only slug, variantId and quantity are read from each line, so any price a
  * client invents is discarded rather than trusted. This function is the sole
@@ -61,14 +59,9 @@ export function priceOrder(lines: CartLine[], products: Product[]): PricedOrder 
     })
   }
 
-  const subtotalCents = priced.reduce((sum, l) => sum + l.lineTotalCents, 0)
-  const shippingCents = priced.length > 0 ? SHIPPING_CENTS : 0
-
   return {
     lines: priced,
-    subtotalCents,
-    shippingCents,
-    totalCents: subtotalCents + shippingCents,
+    totalCents: priced.reduce((sum, l) => sum + l.lineTotalCents, 0),
     rejected,
   }
 }

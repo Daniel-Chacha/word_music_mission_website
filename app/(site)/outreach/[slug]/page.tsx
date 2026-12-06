@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getCollection, getEntry } from '@/lib/data'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { NEWS_CATEGORY_LABELS } from '@/content/news'
+import { OUTREACH_CATEGORY_LABELS } from '@/content/outreach'
 import { formatDate } from '@/lib/format'
 import { Container } from '@/components/layout/Container'
 import { Section } from '@/components/layout/Section'
@@ -12,22 +12,22 @@ import { ReadingProgress } from '@/components/motion/ReadingProgress'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export async function generateStaticParams() {
-  const newsItems = await getCollection('news')
-  return newsItems.map((item) => ({ slug: item.slug }))
+  const outreachItems = await getCollection('outreach')
+  return outreachItems.map((item) => ({ slug: item.slug }))
 }
 
 export async function generateMetadata(
-  props: PageProps<'/news/[slug]'>,
+  props: PageProps<'/outreach/[slug]'>,
 ): Promise<Metadata> {
   const { slug } = await props.params
-  const item = await getEntry('news', slug)
+  const item = await getEntry('outreach', slug)
   if (!item) return {}
   return { title: item.title, description: item.excerpt }
 }
 
-export default async function NewsItemPage(props: PageProps<'/news/[slug]'>) {
+export default async function OutreachItemPage(props: PageProps<'/outreach/[slug]'>) {
   const { slug } = await props.params
-  const item = await getEntry('news', slug)
+  const item = await getEntry('outreach', slug)
   if (!item) notFound()
 
   return (
@@ -36,7 +36,7 @@ export default async function NewsItemPage(props: PageProps<'/news/[slug]'>) {
       <Section>
         <Container className="intro max-w-3xl">
           <div className="flex flex-wrap items-center gap-4">
-            <Badge>{NEWS_CATEGORY_LABELS[item.category]}</Badge>
+            <Badge>{OUTREACH_CATEGORY_LABELS[item.category]}</Badge>
             <p className="text-sm text-bone-dim">{formatDate(item.date)}</p>
             {item.location && <p className="text-sm text-bone-dim">· {item.location}</p>}
           </div>
@@ -73,8 +73,8 @@ export default async function NewsItemPage(props: PageProps<'/news/[slug]'>) {
           </RevealGroup>
 
           <Reveal className="mt-14">
-            <Button href="/news" variant="ghost">
-              All news
+            <Button href="/outreach" variant="ghost">
+              All outreach
             </Button>
           </Reveal>
         </Container>

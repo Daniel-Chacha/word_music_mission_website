@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/word/bible-studies',
     '/word/sermons',
     '/word/notes',
-    '/news',
+    '/outreach',
     '/blog',
     '/merch',
     '/support',

@@ -8,22 +8,22 @@ import { Button } from '@/components/ui/Button'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export const metadata: Metadata = {
-  title: 'News & Events',
+  title: 'Outreach',
   description: 'Upcoming school visits, mission reports, prayer requests and testimonies.',
 }
 
-export default async function NewsPage() {
-  const newsItems = await getCollection('news')
+export default async function OutreachPage() {
+  const outreachItems = await getCollection('outreach')
   return (
     <Section>
       <Container className="intro">
-        <p className="eyebrow">News &amp; Events</p>
+        <p className="eyebrow">Outreach</p>
         <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.98] tracking-[-0.02em]">
           Where we are going, and what God has done
         </h1>
 
         <RevealGroup className="mt-14">
-          {latest(newsItems).map((item) => (
+          {latest(outreachItems).map((item) => (
             <EventCard key={item.slug} item={item} />
           ))}
         </RevealGroup>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Field } from '@/components/ui/Field'
 import { dispatchCart, useCart } from '@/lib/cart-store'
+import { rememberOrder } from '../order-received/last-order'
 
 export function CheckoutForm() {
   const { lines, ready } = useCart()
@@ -57,6 +58,7 @@ export function CheckoutForm() {
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error ?? 'We could not send your order.')
 
+      rememberOrder({ reference: payload.reference, whatsappUrl: payload.whatsappUrl })
       dispatchCart({ type: 'clear' })
       router.push(`/merch/order-received?ref=${encodeURIComponent(payload.reference)}`)
     } catch (cause) {
@@ -73,8 +75,8 @@ export function CheckoutForm() {
     <form onSubmit={onSubmit}>
       <div className="flex flex-col gap-6">
         <Field label="Full name" name="name" required />
-        <Field label="Email" name="email" type="email" required />
-        <Field label="Phone" name="phone" type="tel" required />
+        <Field label="WhatsApp number" name="phone" type="tel" required />
+        <Field label="Email (optional)" name="email" type="email" />
         <Field label="Delivery location" name="location" required />
         <Field label="Delivery notes" name="notes" rows={3} />
       </div>
@@ -98,12 +100,12 @@ export function CheckoutForm() {
         disabled={submitting}
         className="mt-10 w-full bg-gold-500 px-7 py-4 text-sm font-semibold uppercase tracking-[0.12em] text-ink-900 transition-colors hover:bg-gold-300 disabled:opacity-50"
       >
-        {submitting ? 'Sending your order…' : 'Place order'}
+        {submitting ? 'Preparing your order…' : 'Continue to WhatsApp'}
       </button>
 
       <p className="mt-4 text-center text-xs text-bone-dim">
-        No payment now. A member of our team will contact you to arrange delivery
-        and share payment details.
+        No payment now. Next you send the order to us on WhatsApp, and we reply
+        there with the delivery cost and how to pay.
       </p>
     </form>
   )

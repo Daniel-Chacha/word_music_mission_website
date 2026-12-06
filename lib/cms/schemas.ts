@@ -46,7 +46,7 @@ export const youtubeIdSchema = text.regex(/^[\w-]{11}$/, 'Paste a YouTube link o
 
 // --- Collections -----------------------------------------------------------
 
-export const newsSchema = z.object({
+export const outreachSchema = z.object({
   slug,
   title: required('Title'),
   category: z.enum(['upcoming-visit', 'mission-report', 'prayer-request', 'testimony']),

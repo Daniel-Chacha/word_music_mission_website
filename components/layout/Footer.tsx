@@ -76,9 +76,17 @@ export async function Footer() {
 
         <GoldRule className="my-10" />
 
-        <p className="text-xs text-bone-dim">
-          © {new Date().getFullYear()} {site.name}. {site.contact.location}.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-xs text-bone-dim">
+            © {new Date().getFullYear()} {site.name}. {site.contact.location}.
+          </p>
+          <Link
+            href="/dashboard/login"
+            className="border border-rule px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-bone-dim transition-colors hover:border-gold-500 hover:text-gold-300"
+          >
+            Team login
+          </Link>
+        </div>
       </Container>
     </footer>
   )

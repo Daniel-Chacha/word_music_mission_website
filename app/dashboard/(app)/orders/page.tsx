@@ -5,7 +5,8 @@ import { getDb, schema } from '@/lib/db'
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/db/schema'
 import { requirePermission } from '@/lib/session'
 import { formatKes } from '@/lib/format'
-import type { Customer } from '@/lib/emails'
+import type { Customer } from '@/lib/orders'
+import { whatsappLink } from '@/lib/whatsapp'
 import type { PricedLine } from '@/content/types'
 import { updateOrder } from '@/app/dashboard/actions/orders'
 import { buttonClass, EmptyState, inputClass, labelClass, PageHeader, Pill, shortDate } from '@/components/dashboard/ui'
@@ -80,14 +81,27 @@ export default async function OrdersPage(props: PageProps<'/dashboard/orders'>) 
                     <div>
                       <p className={labelClass}>Customer</p>
                       <p className="mt-1">{customer.name}</p>
-                      <p>
+                      <p className="flex flex-wrap gap-x-2">
                         <a href={`tel:${customer.phone}`} className="text-gold-500 hover:underline">
                           {customer.phone}
-                        </a>{' '}
-                        ·{' '}
-                        <a href={`mailto:${customer.email}`} className="text-gold-500 hover:underline">
-                          {customer.email}
                         </a>
+                        <span aria-hidden="true">·</span>
+                        <a
+                          href={whatsappLink(customer.phone, `Hello ${customer.name}, about your order ${order.reference}: `)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-gold-500 hover:underline"
+                        >
+                          WhatsApp
+                        </a>
+                        {customer.email && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <a href={`mailto:${customer.email}`} className="text-gold-500 hover:underline">
+                              {customer.email}
+                            </a>
+                          </>
+                        )}
                       </p>
                       <p className="text-bone-dim">{customer.location}</p>
                       {customer.notes && <p className="mt-2 whitespace-pre-line text-bone-dim">“{customer.notes}”</p>}
@@ -104,7 +118,7 @@ export default async function OrdersPage(props: PageProps<'/dashboard/orders'>) 
                           </li>
                         ))}
                         <li className="flex justify-between gap-4 border-t border-ink-600 pt-1 font-semibold">
-                          <span>Total incl. delivery</span>
+                          <span>Items total (agree delivery with the customer)</span>
                           <span className="tabular-nums">{formatKes(order.totalCents)}</span>
                         </li>
                       </ul>

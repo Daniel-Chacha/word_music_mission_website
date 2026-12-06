@@ -3,15 +3,9 @@ import { getCollection, getSite } from '@/lib/data'
 import { getDb, isDatabaseConfigured, schema } from '@/lib/db'
 import type { CartLine } from '@/content/types'
 import { MAX_LINES, priceOrder } from '@/lib/pricing'
-import {
-  customerOrderEmail,
-  isValidEmail,
-  isValidName,
-  orderReference,
-  teamOrderEmail,
-  type Customer,
-} from '@/lib/emails'
-import { isMailConfigured, sendMail, teamInbox } from '@/lib/mail'
+import { isValidEmail, isValidName } from '@/lib/emails'
+import { orderReference, orderWhatsAppLink, type Customer } from '@/lib/orders'
+import { whatsappLink } from '@/lib/whatsapp'
 
 const MAX_FIELD = 500
 
@@ -33,20 +27,18 @@ function parseCustomer(value: unknown): Customer | null {
     isValidName(customer.name) &&
     customer.phone &&
     customer.location &&
-    isValidEmail(customer.email)
+    (customer.email === '' || isValidEmail(customer.email))
   return complete ? customer : null
 }
 
+/**
+ * Checks and prices an order, saves it for the dashboard, and returns a
+ * WhatsApp link with the order written out. The customer sends that message
+ * to the team, and the conversation about delivery and payment carries on
+ * there. No email is sent.
+ */
 export async function POST(request: Request) {
   const site = await getSite()
-  const fallback = `Please email us at ${site.contact.email.trim()} instead.`
-
-  if (!isMailConfigured()) {
-    return NextResponse.json(
-      { error: `Online ordering is not available right now. ${fallback}` },
-      { status: 503 },
-    )
-  }
 
   let body: unknown
   try {
@@ -64,7 +56,12 @@ export async function POST(request: Request) {
   // Honeypot: a hidden field people never see but form-filling bots do.
   // Pretend it worked so the bot has nothing to learn from.
   if (typeof website === 'string' && website !== '') {
-    return NextResponse.json({ reference: orderReference(), rejected: [] })
+    const reference = orderReference()
+    return NextResponse.json({
+      reference,
+      whatsappUrl: whatsappLink(site.contact.whatsapp, `Hello! About my order ${reference}`),
+      rejected: [],
+    })
   }
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -77,7 +74,7 @@ export async function POST(request: Request) {
   const customer = parseCustomer(rawCustomer)
   if (!customer) {
     return NextResponse.json(
-      { error: 'Please fill in your name (letters only), a valid email, phone and delivery location.' },
+      { error: 'Please fill in your name (letters only), phone and delivery location, and check your email if you gave one.' },
       { status: 400 },
     )
   }
@@ -93,19 +90,8 @@ export async function POST(request: Request) {
 
   const reference = orderReference()
 
-  // The team's copy is the order record, so failing to send it fails the order.
-  try {
-    await sendMail(await teamInbox(), teamOrderEmail(reference, order, customer), customer.email)
-  } catch (cause) {
-    console.error('Order email to team failed', cause)
-    return NextResponse.json(
-      { error: `We could not send your order. Please try again. ${fallback}` },
-      { status: 502 },
-    )
-  }
-
-  // Recorded for the dashboard's order list. The team already has the email,
-  // so a failure here is logged rather than failing the order.
+  // Saved first, so the team sees the order in the dashboard even if the
+  // customer never presses send in WhatsApp.
   if (isDatabaseConfigured()) {
     try {
       await getDb().insert(schema.shopOrder).values({
@@ -116,19 +102,14 @@ export async function POST(request: Request) {
       })
     } catch (cause) {
       console.error(`Recording order ${reference} failed`, cause)
+      // Without a database record the WhatsApp message is the only copy,
+      // which is still a complete order; carry on.
     }
   }
 
-  // The customer's copy is a courtesy: the team already has the order.
-  try {
-    await sendMail(
-      customer.email,
-      customerOrderEmail(reference, order, customer, site.name),
-      await teamInbox(),
-    )
-  } catch (cause) {
-    console.error(`Confirmation email for ${reference} failed`, cause)
-  }
-
-  return NextResponse.json({ reference, rejected: order.rejected })
+  return NextResponse.json({
+    reference,
+    whatsappUrl: orderWhatsAppLink(site.contact.whatsapp, reference, order, customer),
+    rejected: order.rejected,
+  })
 }

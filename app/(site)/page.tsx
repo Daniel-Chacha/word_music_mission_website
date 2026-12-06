@@ -9,13 +9,16 @@ import { HeroCarousel } from '@/components/media/HeroCarousel'
 import { ScriptureBlock } from '@/components/content/ScriptureBlock'
 import { StatCounter } from '@/components/content/StatCounter'
 import { VideoCard } from '@/components/content/VideoCard'
+import { EventCard } from '@/components/content/EventCard'
+import { PostCard } from '@/components/content/PostCard'
+import { ProductCard } from '@/components/commerce/ProductCard'
 import { FieldPhotos } from '@/components/content/FieldPhotos'
 import pixels from '@/components/ui/pixels.module.css'
 import teamInSchool from '@/public/images/IMG_20260920_084503_143.jpg'
 import { Reveal, RevealGroup } from '@/components/motion/Reveal'
 
 export default async function HomePage() {
-  const [site, ministry, stats, home, videos, devotionals, memoryVerses, fieldPhotos] = await Promise.all([
+  const [site, ministry, stats, home, videos, devotionals, memoryVerses, fieldPhotos, outreach, posts, products] = await Promise.all([
     getSite(),
     getMinistry(),
     getImpactStats(),
@@ -24,15 +27,39 @@ export default async function HomePage() {
     getCollection('devotionals'),
     getCollection('memoryVerses'),
     getFieldPhotos(),
+    getCollection('outreach'),
+    getCollection('posts'),
+    getCollection('products'),
   ])
   const featured = latest(videos, 3)
   const devotional = todaysDevotional(devotionals)
   const verse = currentMemoryVerse(memoryVerses)
+  const recentOutreach = latest(outreach, 3)
+  const recentPosts = latest(posts, 3)
+  // Featured products first, then the rest in catalogue order.
+  const shopPicks = [...products].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))).slice(0, 4)
+
+  // Sections with nothing to show are left out; the rest keep counting up and
+  // alternating backgrounds after the first two (01 Impact, 02 Who we are).
+  const shown = [
+    recentOutreach.length > 0 && 'outreach',
+    'gallery',
+    devotional && 'word',
+    recentPosts.length > 0 && 'blog',
+    shopPicks.length > 0 && 'shop',
+  ].filter(Boolean) as string[]
+  const place = (key: string) => {
+    const n = shown.indexOf(key) + 3
+    return {
+      number: String(n).padStart(2, '0'),
+      className: n % 2 ? 'bg-azure' : `bg-ink-800 border-y border-black/10 ${pixels.pixels}`,
+    }
+  }
 
   return (
     <>
       <HeroCarousel slides={home.heroSlides} label="Photos from the mission">
-        <p className="eyebrow">Word Mission Team · Word Mission TV</p>
+        <p className="eyebrow">Word Mission Team  </p>
         <h1 className="mt-4 text-[clamp(2.5rem,6vw,5.5rem)] sm:mt-6 font-black leading-[0.92] tracking-[-0.03em]">
           Reaching the next generation
         </h1>
@@ -93,14 +120,34 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      <Section className="bg-azure">
+      {recentOutreach.length > 0 && (
+        <Section className={place('outreach').className}>
+          <Container>
+            <SectionHeader
+              eyebrow="Outreach"
+              number={place('outreach').number}
+              title="Where we are going, and what God has done"
+              href="/outreach"
+              more="All outreach"
+            />
+            <RevealGroup className="mt-10">
+              {recentOutreach.map((item) => (
+                <EventCard key={item.slug} item={item} />
+              ))}
+            </RevealGroup>
+          </Container>
+        </Section>
+      )}
+
+      <Section className={place('gallery').className}>
         <Container>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="Word Mission TV" number="03" title="Watch the mission" />
-            <Button href="/gallery" variant="ghost">
-              All videos
-            </Button>
-          </div>
+          <SectionHeader
+            eyebrow="Gallery · Word Mission TV"
+            number={place('gallery').number}
+            title="Watch the mission"
+            href="/gallery"
+            more="All videos and photos"
+          />
           <RevealGroup className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
             {featured.map((video) => (
               <VideoCard key={video.slug} video={video} />
@@ -110,11 +157,11 @@ export default async function HomePage() {
       </Section>
 
       {devotional && (
-        <Section className={`bg-ink-800 border-y border-black/10 ${pixels.pixels}`}>
+        <Section className={place('word').className}>
           <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr]">
             <SectionHeading
               eyebrow="The Word"
-              number="04"
+              number={place('word').number}
               title="Today's devotion"
               description="A short word for students, every day."
             />
@@ -122,14 +169,47 @@ export default async function HomePage() {
               <ScriptureBlock reference={devotional.verseRef} text={devotional.verseText} />
               <h3 className="mt-10 text-2xl font-bold">{devotional.title}</h3>
               <p className="mt-4 text-bone-dim">{devotional.body[0]}</p>
-              <Button
-                href={`/word/devotionals/${devotional.slug}`}
-                variant="ghost"
-                className="mt-8"
-              >
-                Read today&rsquo;s word
-              </Button>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Button href={`/word/devotionals/${devotional.slug}`} variant="ghost">
+                  Read today&rsquo;s word
+                </Button>
+                <Button href="/word" variant="ghost">
+                  More from The Word
+                </Button>
+              </div>
             </Reveal>
+          </Container>
+        </Section>
+      )}
+
+      {recentPosts.length > 0 && (
+        <Section className={place('blog').className}>
+          <Container>
+            <SectionHeader eyebrow="Blog" number={place('blog').number} title="Stories and reflections" href="/blog" more="All posts" />
+            <RevealGroup className="mt-10">
+              {recentPosts.map((post) => (
+                <PostCard key={post.slug} post={post} />
+              ))}
+            </RevealGroup>
+          </Container>
+        </Section>
+      )}
+
+      {shopPicks.length > 0 && (
+        <Section className={place('shop').className}>
+          <Container>
+            <SectionHeader
+              eyebrow="Shop"
+              number={place('shop').number}
+              title="Wear the mission"
+              href="/merch"
+              more="Visit the shop"
+            />
+            <RevealGroup className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+              {shopPicks.map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </RevealGroup>
           </Container>
         </Section>
       )}
@@ -170,5 +250,29 @@ export default async function HomePage() {
         </Container>
       </Section>
     </>
+  )
+}
+
+/** A section title with a link to the full page beside it. */
+function SectionHeader({
+  eyebrow,
+  number,
+  title,
+  href,
+  more,
+}: {
+  eyebrow: string
+  number: string
+  title: string
+  href: string
+  more: string
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-6">
+      <SectionHeading eyebrow={eyebrow} number={number} title={title} />
+      <Button href={href} variant="ghost">
+        {more}
+      </Button>
+    </div>
   )
 }

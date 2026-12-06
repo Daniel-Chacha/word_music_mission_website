@@ -49,8 +49,8 @@ export default async function DashboardHome(props: PageProps<'/dashboard'>) {
             <Link href="/dashboard/content/posts/new" className={buttonClass.secondary}>
               + Blog post
             </Link>
-            <Link href="/dashboard/content/news/new" className={buttonClass.secondary}>
-              + News item
+            <Link href="/dashboard/content/outreach/new" className={buttonClass.secondary}>
+              + Outreach post
             </Link>
             <Link href="/dashboard/content/videos/new" className={buttonClass.secondary}>
               + Video

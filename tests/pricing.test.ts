@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MAX_LINES, priceOrder, SHIPPING_CENTS } from '@/lib/pricing'
+import { MAX_LINES, priceOrder } from '@/lib/pricing'
 import { products } from '@/content/merch'
 
 const tee = products.find((p) => p.slug === 'word-mission-tee')!
@@ -11,8 +11,7 @@ describe('priceOrder', () => {
     expect(order.lines).toHaveLength(1)
     expect(order.lines[0].unitPriceCents).toBe(medium.priceCents)
     expect(order.lines[0].lineTotalCents).toBe(medium.priceCents * 2)
-    expect(order.subtotalCents).toBe(medium.priceCents * 2)
-    expect(order.totalCents).toBe(medium.priceCents * 2 + SHIPPING_CENTS)
+    expect(order.totalCents).toBe(medium.priceCents * 2)
   })
 
   it('ignores any price supplied by the client', () => {
@@ -28,7 +27,7 @@ describe('priceOrder', () => {
     ] as never
     const order = priceOrder(tampered, products)
     expect(order.lines[0].unitPriceCents).toBe(medium.priceCents)
-    expect(order.totalCents).toBe(medium.priceCents + SHIPPING_CENTS)
+    expect(order.totalCents).toBe(medium.priceCents)
   })
 
   it('merges repeated lines so the per-line cap cannot be bypassed', () => {
@@ -91,18 +90,15 @@ describe('priceOrder', () => {
     ).toBe(1)
   })
 
-  it('charges no shipping on an empty order', () => {
-    const order = priceOrder([], products)
-    expect(order.subtotalCents).toBe(0)
-    expect(order.shippingCents).toBe(0)
-    expect(order.totalCents).toBe(0)
+  it('totals nothing for an empty order', () => {
+    expect(priceOrder([], products).totalCents).toBe(0)
   })
 
-  it('charges shipping once regardless of line count', () => {
+  it('totals the items only: delivery is agreed with the customer later', () => {
     const order = priceOrder([
       { slug: tee.slug, variantId: 'm', quantity: 1 },
       { slug: tee.slug, variantId: 'l', quantity: 1 },
     ], products)
-    expect(order.shippingCents).toBe(SHIPPING_CENTS)
+    expect(order.totalCents).toBe(order.lines.reduce((sum, l) => sum + l.lineTotalCents, 0))
   })
 })
